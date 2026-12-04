@@ -13,7 +13,7 @@ import {
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useFocusEffect } from '@react-navigation/native';
 
-export default function MemoriesScreen() {
+export default function MemoriesScreen({ navigation }) {
   const [memories, setMemories] = useState([]);
 
   const loadMemories = async () => {
@@ -36,6 +36,12 @@ export default function MemoriesScreen() {
       loadMemories();
     }, [])
   );
+
+  const editMemory = (memory) => {
+    navigation.navigate('Create', {
+      memoryToEdit: memory,
+    });
+  };
 
   const deleteMemory = (id) => {
     Alert.alert(
@@ -102,11 +108,20 @@ export default function MemoriesScreen() {
                     {memory.category}
                   </Text>
 
-                  <Pressable
-                    onPress={() => deleteMemory(memory.id)}
-                  >
-                    <Text style={styles.deleteText}>Delete</Text>
-                  </Pressable>
+                  <View style={styles.actions}>
+                    <Pressable
+                      onPress={() => editMemory(memory)}
+                      style={styles.editButton}
+                    >
+                      <Text style={styles.editText}>Edit</Text>
+                    </Pressable>
+
+                    <Pressable
+                      onPress={() => deleteMemory(memory.id)}
+                    >
+                      <Text style={styles.deleteText}>Delete</Text>
+                    </Pressable>
+                  </View>
                 </View>
 
                 <Text style={styles.memoryTitle}>
@@ -192,6 +207,19 @@ const styles = StyleSheet.create({
     fontSize: 12,
     fontWeight: 'bold',
     textTransform: 'uppercase',
+  },
+  actions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 18,
+  },
+  editButton: {
+    paddingVertical: 4,
+  },
+  editText: {
+    color: '#E4C477',
+    fontSize: 13,
+    fontWeight: '600',
   },
   deleteText: {
     color: '#F08080',

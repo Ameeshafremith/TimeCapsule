@@ -1,41 +1,50 @@
+// Aurora Glass theme
+// Rule: the glow colours are kept LOW in brightness so the app is comfortable
+// to look at for a long time. Buttons use solid, high-contrast gradients.
 
 export const COLORS = {
-  background: '#080D1B',
-  backgroundSecondary: '#101A30',
+  background: '#070514',
+  backgroundSecondary: '#0E0B2A',
 
-  surface: 'rgba(28, 42, 67, 0.68)',
-  surfaceLight: 'rgba(49, 65, 96, 0.48)',
-  surfaceBorder: 'rgba(186, 202, 235, 0.16)',
+  // Glass surfaces (white wash over the aurora background)
+  surface: 'rgba(255, 255, 255, 0.07)',
+  surfaceStrong: 'rgba(255, 255, 255, 0.12)',
+  surfaceBorder: 'rgba(255, 255, 255, 0.16)',
+  surfaceHighlight: 'rgba(255, 255, 255, 0.28)',
 
-  gold: '#E7C477',
-  goldLight: '#FFE5A3',
-  goldDark: '#B88C43',
+  // Brand
+  violet: '#8B6BFF',
+  violetLight: '#B9A8FF',
+  magenta: '#E64FD0',
+  cyan: '#4FD8F0',
 
-  violet: '#9275FF',
-  violetLight: '#B7A5FF',
-
-  blue: '#55B9FF',
-  cyan: '#65E3E5',
+  // Reserved ONLY for the "Ready to open" state
+  ready: '#FFC857',
 
   white: '#FFFFFF',
-  text: '#F4F5FA',
-  textSecondary: '#AAB6CB',
-  muted: '#74839D',
+  text: '#F5F3FF',
+  textSecondary: '#C4C0E0',
+  muted: '#9A97B8',
 
-  success: '#62D6A5',
-  danger: '#FF777F',
+  success: '#5FD9A8',
+  danger: '#FF7A90',
 };
 
 export const GRADIENTS = {
-  background: ['#080D1B', '#111C35', '#17152E'],
-  gold: ['#FFE5A3', '#E7C477', '#B88C43'],
-  primary: ['#9275FF', '#596DFF', '#42B9E8'],
-  glass: [
-    'rgba(93, 115, 158, 0.28)',
-    'rgba(34, 49, 77, 0.42)',
-  ],
-  card: ['#1B2943', '#111D34'],
+  background: ['#070514', '#0C0A24', '#0F0B2B'],
+  // Main action colour: violet -> magenta (solid and clearly visible)
+  action: ['#7C5CFF', '#C24BE0', '#E64FD0'],
+  actionSoft: ['rgba(124,92,255,0.35)', 'rgba(230,79,208,0.25)'],
+  ready: ['#FFD97A', '#FFB93B'],
+  glass: ['rgba(255,255,255,0.12)', 'rgba(255,255,255,0.04)'],
 };
+
+// Dimmed aurora lights. Peak opacity per blob (0..1). Keep these low.
+export const AURORA = [
+  { color: '#7C5CFF', size: 300, top: 40, left: 150, opacity: 0.34, speed: 0.12 },
+  { color: '#E64FD0', size: 320, top: 360, left: -150, opacity: 0.26, speed: 0.28 },
+  { color: '#22C7E8', size: 260, top: 640, left: 140, opacity: 0.2, speed: 0.46 },
+];
 
 export const RADII = {
   small: 12,
@@ -54,28 +63,32 @@ export const SPACING = {
   xxl: 40,
 };
 
+// Minimum readable sizes (nothing below 12)
+export const FONTS = {
+  caption: 12,
+  small: 13,
+  body: 15,
+  title: 18,
+  heading: 26,
+  display: 32,
+};
+
 export const SHADOWS = {
-  gold: {
-    shadowColor: '#E7C477',
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.24,
-    shadowRadius: 16,
+  action: {
+    shadowColor: '#8B6BFF',
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 0.35,
+    shadowRadius: 14,
     elevation: 8,
   },
-
-  violet: {
-    shadowColor: '#9275FF',
-    shadowOffset: { width: 0, height: 5 },
-    shadowOpacity: 0.22,
-    shadowRadius: 18,
-    elevation: 7,
-  },
-
   card: {
     shadowColor: '#000000',
     shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.25,
+    shadowOpacity: 0.3,
     shadowRadius: 16,
     elevation: 5,
   },
 };
+
+// Bottom space so content is never hidden behind the floating tab bar
+export const TAB_BAR_SPACE = 120;

@@ -1,5 +1,6 @@
 
 import React, { useState } from 'react';
+import AuroraBackground from '../components/AuroraBackground';
 
 import {
   SafeAreaView,
@@ -179,9 +180,10 @@ export default function CapsulesScreen() {
 
   return (
     <SafeAreaView style={styles.container}>
-      <StatusBar barStyle="light-content" backgroundColor="#101827" />
+      <AuroraBackground />
+      <StatusBar barStyle="light-content" backgroundColor="#070514" />
 
-      <ScrollView showsVerticalScrollIndicator={false}>
+      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 120 }}>
         <Text style={styles.heading}>Time Capsules ⏳</Text>
 
         <Text style={styles.subtitle}>
@@ -194,7 +196,7 @@ export default function CapsulesScreen() {
           <TextInput
             style={styles.input}
             placeholder="e.g. Open on my birthday"
-            placeholderTextColor="#8491A3"
+            placeholderTextColor="#9A97B8"
             value={title}
             onChangeText={setTitle}
           />
@@ -204,7 +206,7 @@ export default function CapsulesScreen() {
           <TextInput
             style={[styles.input, styles.messageInput]}
             placeholder="Write something for your future self..."
-            placeholderTextColor="#8491A3"
+            placeholderTextColor="#9A97B8"
             multiline
             textAlignVertical="top"
             value={message}
@@ -432,17 +434,17 @@ export default function CapsulesScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#101827',
+    backgroundColor: '#070514',
     paddingHorizontal: 22,
     paddingTop: 25,
   },
   heading: {
-    color: '#E4C477',
+    color: '#B9A8FF',
     fontSize: 28,
     fontWeight: 'bold',
   },
   subtitle: {
-    color: '#B8C2D1',
+    color: '#C4C0E0',
     fontSize: 15,
     marginTop: 10,
     marginBottom: 20,
@@ -451,15 +453,15 @@ const styles = StyleSheet.create({
     marginBottom: 25,
   },
   label: {
-    color: '#E4C477',
+    color: '#B9A8FF',
     fontSize: 15,
     fontWeight: '600',
     marginTop: 17,
     marginBottom: 9,
   },
   input: {
-    backgroundColor: '#172438',
-    borderColor: '#263449',
+    backgroundColor: 'rgba(255,255,255,0.08)',
+    borderColor: 'rgba(255,255,255,0.16)',
     borderWidth: 1,
     borderRadius: 12,
     padding: 15,
@@ -470,7 +472,7 @@ const styles = StyleSheet.create({
     height: 125,
   },
   placeholderText: {
-    color: '#8491A3',
+    color: '#9A97B8',
     fontSize: 15,
   },
   dateText: {
@@ -478,45 +480,45 @@ const styles = StyleSheet.create({
     fontSize: 15,
   },
   selectionHint: {
-    color: '#8491A3',
+    color: '#9A97B8',
     fontSize: 13,
     marginBottom: 10,
   },
   noMemories: {
-    backgroundColor: '#172438',
+    backgroundColor: 'rgba(255,255,255,0.08)',
     padding: 15,
     borderRadius: 12,
   },
   noMemoriesText: {
-    color: '#8491A3',
+    color: '#9A97B8',
     fontSize: 13,
   },
   memoryOption: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#172438',
-    borderColor: '#263449',
+    backgroundColor: 'rgba(255,255,255,0.08)',
+    borderColor: 'rgba(255,255,255,0.16)',
     borderWidth: 1,
     borderRadius: 12,
     padding: 13,
     marginBottom: 9,
   },
   selectedMemoryOption: {
-    borderColor: '#C6A45C',
-    backgroundColor: '#243044',
+    borderColor: '#8B6BFF',
+    backgroundColor: 'rgba(255,255,255,0.14)',
   },
   memoryCheckbox: {
     width: 23,
     height: 23,
     borderWidth: 1.5,
-    borderColor: '#C6A45C',
+    borderColor: '#8B6BFF',
     borderRadius: 6,
     alignItems: 'center',
     justifyContent: 'center',
     marginRight: 12,
   },
   checkboxText: {
-    color: '#E4C477',
+    color: '#B9A8FF',
     fontSize: 16,
     fontWeight: 'bold',
   },
@@ -529,17 +531,19 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
   memoryDate: {
-    color: '#8491A3',
+    color: '#9A97B8',
     fontSize: 12,
     marginTop: 5,
   },
   selectedCount: {
-    color: '#C6A45C',
+    color: '#8B6BFF',
     fontSize: 13,
     marginTop: 8,
   },
   saveButton: {
-    backgroundColor: '#C6A45C',
+    backgroundColor: '#7C5CFF',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.35)',
     padding: 17,
     borderRadius: 12,
     alignItems: 'center',
@@ -549,18 +553,18 @@ const styles = StyleSheet.create({
     opacity: 0.6,
   },
   saveButtonText: {
-    color: '#101827',
+    color: '#FFFFFF',
     fontSize: 16,
     fontWeight: 'bold',
   },
   sectionTitle: {
-    color: '#E4C477',
+    color: '#B9A8FF',
     fontSize: 19,
     fontWeight: 'bold',
     marginBottom: 15,
   },
   emptyCard: {
-    backgroundColor: '#172438',
+    backgroundColor: 'rgba(255,255,255,0.08)',
     borderRadius: 15,
     padding: 25,
     alignItems: 'center',
@@ -570,20 +574,20 @@ const styles = StyleSheet.create({
     fontSize: 40,
   },
   emptyTitle: {
-    color: '#E4C477',
+    color: '#B9A8FF',
     fontSize: 17,
     fontWeight: 'bold',
     marginTop: 12,
   },
   emptyText: {
-    color: '#8491A3',
+    color: '#9A97B8',
     fontSize: 13,
     marginTop: 8,
     textAlign: 'center',
   },
   capsuleCard: {
-    backgroundColor: '#172438',
-    borderColor: '#263449',
+    backgroundColor: 'rgba(255,255,255,0.08)',
+    borderColor: 'rgba(255,255,255,0.16)',
     borderWidth: 1,
     borderRadius: 14,
     padding: 18,
@@ -595,29 +599,31 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
   },
   capsuleDate: {
-    color: '#B8C2D1',
+    color: '#C4C0E0',
     fontSize: 13,
     marginTop: 10,
   },
   capsuleMemoryCount: {
-    color: '#B8C2D1',
+    color: '#C4C0E0',
     fontSize: 13,
     marginTop: 10,
   },
   lockedText: {
-    color: '#C6A45C',
+    color: '#8B6BFF',
     fontSize: 12,
     marginTop: 12,
   },
   openButton: {
-    backgroundColor: '#C6A45C',
+    backgroundColor: '#7C5CFF',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.35)',
     padding: 13,
     borderRadius: 10,
     alignItems: 'center',
     marginTop: 15,
   },
   openButtonText: {
-    color: '#101827',
+    color: '#FFFFFF',
     fontSize: 14,
     fontWeight: 'bold',
   },
@@ -628,7 +634,7 @@ const styles = StyleSheet.create({
     padding: 20,
   },
   modalContent: {
-    backgroundColor: '#172438',
+    backgroundColor: 'rgba(255,255,255,0.08)',
     borderRadius: 20,
     padding: 22,
     maxHeight: '85%',
@@ -638,7 +644,7 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   modalHeading: {
-    color: '#E4C477',
+    color: '#B9A8FF',
     fontSize: 23,
     fontWeight: 'bold',
     textAlign: 'center',
@@ -651,7 +657,7 @@ const styles = StyleSheet.create({
     marginBottom: 15,
   },
   modalLabel: {
-    color: '#E4C477',
+    color: '#B9A8FF',
     fontSize: 15,
     fontWeight: 'bold',
     marginTop: 15,
@@ -663,18 +669,18 @@ const styles = StyleSheet.create({
     lineHeight: 23,
   },
   modalMemoryCard: {
-    backgroundColor: '#101827',
+    backgroundColor: 'rgba(7,5,20,0.55)',
     borderRadius: 12,
     padding: 14,
     marginTop: 10,
   },
   modalMemoryTitle: {
-    color: '#E4C477',
+    color: '#B9A8FF',
     fontSize: 16,
     fontWeight: 'bold',
   },
   modalMemoryDate: {
-    color: '#8491A3',
+    color: '#9A97B8',
     fontSize: 12,
     marginTop: 5,
   },
@@ -685,14 +691,16 @@ const styles = StyleSheet.create({
     marginTop: 10,
   },
   closeButton: {
-    backgroundColor: '#C6A45C',
+    backgroundColor: '#7C5CFF',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.35)',
     padding: 15,
     borderRadius: 12,
     alignItems: 'center',
     marginTop: 20,
   },
   closeButtonText: {
-    color: '#101827',
+    color: '#FFFFFF',
     fontSize: 15,
     fontWeight: 'bold',
   },

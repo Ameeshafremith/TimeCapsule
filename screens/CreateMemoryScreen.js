@@ -1,5 +1,6 @@
 
 import React, { useState } from 'react';
+import AuroraBackground from '../components/AuroraBackground';
 import {
   SafeAreaView,
   ScrollView,
@@ -84,9 +85,10 @@ export default function CreateMemoryScreen() {
 
   return (
     <SafeAreaView style={styles.container}>
-      <StatusBar barStyle="light-content" backgroundColor="#101827" />
+      <AuroraBackground />
+      <StatusBar barStyle="light-content" backgroundColor="#070514" />
 
-      <ScrollView showsVerticalScrollIndicator={false}>
+      <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: 120 }}>
         <Text style={styles.heading}>Create a Memory</Text>
         <Text style={styles.subtitle}>
           Capture a moment you never want to forget.
@@ -97,7 +99,7 @@ export default function CreateMemoryScreen() {
           <TextInput
             style={styles.input}
             placeholder="Give your memory a title"
-            placeholderTextColor="#8491A3"
+            placeholderTextColor="#9A97B8"
             value={title}
             onChangeText={setTitle}
           />
@@ -106,7 +108,7 @@ export default function CreateMemoryScreen() {
           <TextInput
             style={[styles.input, styles.storyInput]}
             placeholder="Write about this special moment..."
-            placeholderTextColor="#8491A3"
+            placeholderTextColor="#9A97B8"
             multiline
             textAlignVertical="top"
             value={story}
@@ -138,7 +140,7 @@ export default function CreateMemoryScreen() {
           <TextInput
             style={styles.input}
             placeholder="e.g. Family, Travel, Friends"
-            placeholderTextColor="#8491A3"
+            placeholderTextColor="#9A97B8"
             value={category}
             onChangeText={setCategory}
           />
@@ -161,17 +163,17 @@ export default function CreateMemoryScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#101827',
+    backgroundColor: '#070514',
     paddingHorizontal: 22,
     paddingTop: 25,
   },
   heading: {
-    color: '#E4C477',
+    color: '#B9A8FF',
     fontSize: 28,
     fontWeight: 'bold',
   },
   subtitle: {
-    color: '#B8C2D1',
+    color: '#C4C0E0',
     fontSize: 15,
     marginTop: 10,
     marginBottom: 25,
@@ -180,15 +182,15 @@ const styles = StyleSheet.create({
     marginBottom: 30,
   },
   label: {
-    color: '#E4C477',
+    color: '#B9A8FF',
     fontSize: 15,
     fontWeight: '600',
     marginBottom: 9,
     marginTop: 15,
   },
   input: {
-    backgroundColor: '#172438',
-    borderColor: '#263449',
+    backgroundColor: 'rgba(255,255,255,0.08)',
+    borderColor: 'rgba(255,255,255,0.16)',
     borderWidth: 1,
     borderRadius: 12,
     padding: 15,
@@ -196,7 +198,7 @@ const styles = StyleSheet.create({
     fontSize: 15,
   },
   placeholderText: {
-    color: '#8491A3',
+    color: '#9A97B8',
     fontSize: 15,
   },
   dateText: {
@@ -207,7 +209,9 @@ const styles = StyleSheet.create({
     height: 140,
   },
   saveButton: {
-    backgroundColor: '#C6A45C',
+    backgroundColor: '#7C5CFF',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.35)',
     padding: 17,
     borderRadius: 12,
     alignItems: 'center',
@@ -217,7 +221,7 @@ const styles = StyleSheet.create({
     opacity: 0.6,
   },
   saveButtonText: {
-    color: '#101827',
+    color: '#FFFFFF',
     fontSize: 16,
     fontWeight: 'bold',
   },

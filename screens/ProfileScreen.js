@@ -1,5 +1,6 @@
 
 import React, { useState, useCallback } from 'react';
+import AuroraBackground from '../components/AuroraBackground';
 
 import {
   SafeAreaView,
@@ -91,12 +92,13 @@ export default function ProfileScreen() {
 
   return (
     <SafeAreaView style={styles.container}>
+      <AuroraBackground />
       <StatusBar
         barStyle="light-content"
-        backgroundColor="#101827"
+        backgroundColor="#070514"
       />
 
-      <ScrollView showsVerticalScrollIndicator={false}>
+      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 120 }}>
 
         {/* Profile Header */}
         <Text style={styles.heading}>My Profile</Text>
@@ -133,7 +135,7 @@ export default function ProfileScreen() {
             value={editingName}
             onChangeText={setEditingName}
             placeholder="Enter your name"
-            placeholderTextColor="#8491A3"
+            placeholderTextColor="#9A97B8"
             maxLength={40}
           />
 
@@ -225,17 +227,17 @@ export default function ProfileScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#101827',
+    backgroundColor: '#070514',
     paddingHorizontal: 22,
     paddingTop: 25,
   },
   heading: {
-    color: '#E4C477',
+    color: '#B9A8FF',
     fontSize: 28,
     fontWeight: 'bold',
   },
   subtitle: {
-    color: '#B8C2D1',
+    color: '#C4C0E0',
     fontSize: 14,
     marginTop: 9,
   },
@@ -248,14 +250,16 @@ const styles = StyleSheet.create({
     width: 95,
     height: 95,
     borderRadius: 48,
-    backgroundColor: '#C6A45C',
+    backgroundColor: '#7C5CFF',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.35)',
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 3,
-    borderColor: '#E4C477',
+    borderColor: '#B9A8FF',
   },
   avatarText: {
-    color: '#101827',
+    color: '#FFFFFF',
     fontSize: 42,
     fontWeight: 'bold',
   },
@@ -266,48 +270,50 @@ const styles = StyleSheet.create({
     marginTop: 15,
   },
   profileDescription: {
-    color: '#C6A45C',
+    color: '#8B6BFF',
     fontSize: 13,
     marginTop: 6,
   },
   sectionTitle: {
-    color: '#E4C477',
+    color: '#B9A8FF',
     fontSize: 19,
     fontWeight: 'bold',
     marginTop: 25,
     marginBottom: 13,
   },
   card: {
-    backgroundColor: '#172438',
+    backgroundColor: 'rgba(255,255,255,0.08)',
     borderRadius: 15,
     padding: 18,
     borderWidth: 1,
-    borderColor: '#263449',
+    borderColor: 'rgba(255,255,255,0.16)',
   },
   label: {
-    color: '#E4C477',
+    color: '#B9A8FF',
     fontSize: 14,
     fontWeight: '600',
     marginBottom: 10,
   },
   input: {
-    backgroundColor: '#101827',
+    backgroundColor: 'rgba(7,5,20,0.55)',
     borderWidth: 1,
-    borderColor: '#34445A',
+    borderColor: 'rgba(255,255,255,0.14)',
     borderRadius: 10,
     padding: 14,
     color: '#FFFFFF',
     fontSize: 15,
   },
   saveButton: {
-    backgroundColor: '#C6A45C',
+    backgroundColor: '#7C5CFF',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.35)',
     padding: 14,
     borderRadius: 10,
     alignItems: 'center',
     marginTop: 15,
   },
   saveButtonText: {
-    color: '#101827',
+    color: '#FFFFFF',
     fontSize: 14,
     fontWeight: 'bold',
   },
@@ -317,41 +323,41 @@ const styles = StyleSheet.create({
   },
   statCard: {
     flex: 1,
-    backgroundColor: '#172438',
+    backgroundColor: 'rgba(255,255,255,0.08)',
     borderRadius: 15,
     padding: 18,
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: '#263449',
+    borderColor: 'rgba(255,255,255,0.16)',
   },
   statIcon: {
     fontSize: 25,
   },
   statNumber: {
-    color: '#E4C477',
+    color: '#B9A8FF',
     fontSize: 27,
     fontWeight: 'bold',
     marginTop: 9,
   },
   statLabel: {
-    color: '#B8C2D1',
+    color: '#C4C0E0',
     fontSize: 13,
     marginTop: 5,
   },
   aboutTitle: {
-    color: '#E4C477',
+    color: '#B9A8FF',
     fontSize: 18,
     fontWeight: 'bold',
   },
   aboutText: {
-    color: '#B8C2D1',
+    color: '#C4C0E0',
     fontSize: 13,
     lineHeight: 21,
     marginTop: 10,
   },
   divider: {
     height: 1,
-    backgroundColor: '#34445A',
+    backgroundColor: 'rgba(255,255,255,0.14)',
     marginVertical: 16,
   },
   infoRow: {
@@ -360,7 +366,7 @@ const styles = StyleSheet.create({
     marginBottom: 13,
   },
   infoLabel: {
-    color: '#8491A3',
+    color: '#9A97B8',
     fontSize: 13,
   },
   infoValue: {
@@ -368,7 +374,7 @@ const styles = StyleSheet.create({
     fontSize: 13,
   },
   footer: {
-    color: '#8491A3',
+    color: '#9A97B8',
     fontSize: 12,
     textAlign: 'center',
     marginTop: 30,

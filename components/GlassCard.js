@@ -1,25 +1,22 @@
-
 import React from 'react';
-import { View, StyleSheet } from 'react-native';
+import { View, StyleSheet, Platform } from 'react-native';
 import { BlurView } from 'expo-blur';
-import { COLORS, RADII } from '../constants/theme';
+import { COLORS, RADII, SHADOWS } from '../constants/theme';
 
-export default function GlassCard({
-  children,
-  style,
-  intensity = 35,
-}) {
+export default function GlassCard({ children, style, intensity = 40, padding = 18 }) {
   return (
-    <View style={[styles.wrapper, style]}>
+    <View style={[styles.wrapper, SHADOWS.card, style]}>
       <BlurView
         intensity={intensity}
         tint="dark"
-        style={styles.blur}
-      >
-        <View style={styles.content}>
-          {children}
-        </View>
-      </BlurView>
+        // Android needs this to actually blur
+        experimentalBlurMethod={Platform.OS === 'android' ? 'dimezisBlurView' : undefined}
+        style={StyleSheet.absoluteFill}
+      />
+      {/* frosted wash + light top edge for the glass feel */}
+      <View style={[StyleSheet.absoluteFill, styles.wash]} />
+      <View style={styles.highlight} />
+      <View style={{ padding }}>{children}</View>
     </View>
   );
 }
@@ -30,13 +27,20 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     borderWidth: 1,
     borderColor: COLORS.surfaceBorder,
-    backgroundColor: COLORS.surface,
+    // fallback tint if blur is not supported
+    backgroundColor: 'rgba(20, 16, 50, 0.55)',
   },
-  blur: {
-    width: '100%',
+  
+  wash: { 
+    backgroundColor: COLORS.surface 
   },
-  content: {
-    padding: 20,
-    backgroundColor: 'rgba(19, 31, 53, 0.30)',
+
+  highlight: {
+    position: 'absolute',
+    top: 0,
+    left: 18,
+    right: 18,
+    height: 1,
+    backgroundColor: COLORS.surfaceHighlight,
   },
 });

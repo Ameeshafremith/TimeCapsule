@@ -1,115 +1,83 @@
-
 import React from 'react';
-import {
-  SafeAreaView,
-  View,
-  Text,
-  StyleSheet,
-  StatusBar,
-  Pressable,
-  Alert,
-} from 'react-native';
+import { View, Text, StyleSheet, StatusBar } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { Ionicons } from '@expo/vector-icons';
+
+import AuroraBackground from '../components/AuroraBackground';
+import GlassCard from '../components/GlassCard';
+import GradientButton from '../components/GradientButton';
+import { COLORS, FONTS } from '../constants/theme';
 
 export default function WelcomeScreen({ navigation }) {
   return (
-    <SafeAreaView style={styles.container}>
-      <StatusBar barStyle="light-content" backgroundColor="#101827" />
+    <View style={styles.container}>
+      <StatusBar barStyle="light-content" backgroundColor={COLORS.background} />
+      <AuroraBackground />
 
-      <View style={styles.content}>
-        <View style={styles.iconContainer}>
-          <Text style={styles.icon}>⌛</Text>
-        </View>
+      <SafeAreaView style={styles.content}>
+        <GlassCard style={styles.iconCard} padding={0}>
+          <View style={styles.iconInner}>
+            <Ionicons name="hourglass-outline" size={52} color={COLORS.violetLight} />
+          </View>
+        </GlassCard>
 
         <Text style={styles.appName}>TimeCapsule</Text>
 
         <Text style={styles.tagline}>
-          Preserve today.{"\n"}Discover tomorrow.
+          Preserve today.{'\n'}
+          <Text style={styles.taglineAccent}>Discover tomorrow.</Text>
         </Text>
 
         <Text style={styles.description}>
-          Save your memories, thoughts and special moments
-          today. Open them again when the time is right.
+          Save your memories, thoughts and special moments today.
+          Open them again when the time is right.
         </Text>
 
-        <Pressable
-          style={styles.button}
+        <GradientButton
+          title="Get Started"
+          icon="arrow-forward"
           onPress={() => navigation.navigate('MainTabs')}
-        >
-          <Text style={styles.buttonText}>Get Started</Text>
-        </Pressable>
+          style={styles.button}
+        />
 
-        <Text style={styles.footer}>
-          Your memories. Your moments. Your future.
-        </Text>
-      </View>
-    </SafeAreaView>
+        <Text style={styles.footer}>Your memories. Your moments. Your future.</Text>
+      </SafeAreaView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#101827',
-  },
+  container: { flex: 1, backgroundColor: COLORS.background },
   content: {
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
     paddingHorizontal: 30,
   },
-  iconContainer: {
-    width: 100,
-    height: 100,
-    borderRadius: 50,
-    backgroundColor: '#263449',
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginBottom: 25,
-    borderWidth: 1,
-    borderColor: '#C6A45C',
-  },
-  icon: {
-    fontSize: 48,
-  },
+  iconCard: { width: 110, height: 110, borderRadius: 55, marginBottom: 28 },
+  iconInner: { flex: 1, alignItems: 'center', justifyContent: 'center', height: 110 },
   appName: {
-    fontSize: 36,
-    fontWeight: 'bold',
-    color: '#E4C477',
-    letterSpacing: 1,
+    color: COLORS.white,
+    fontSize: FONTS.display + 4,
+    fontWeight: '900',
+    letterSpacing: 0.5,
   },
   tagline: {
-    fontSize: 23,
-    color: '#FFFFFF',
+    color: COLORS.textSecondary,
+    fontSize: 20,
+    lineHeight: 30,
     textAlign: 'center',
+    marginTop: 14,
     fontWeight: '600',
-    lineHeight: 34,
+  },
+  taglineAccent: { color: COLORS.violetLight },
+  description: {
+    color: COLORS.textSecondary,
+    fontSize: FONTS.body,
+    lineHeight: 24,
+    textAlign: 'center',
     marginTop: 18,
   },
-  description: {
-    fontSize: 15,
-    color: '#B8C2D1',
-    textAlign: 'center',
-    lineHeight: 25,
-    marginTop: 20,
-    marginBottom: 40,
-  },
-  button: {
-    backgroundColor: '#C6A45C',
-    paddingVertical: 16,
-    paddingHorizontal: 65,
-    borderRadius: 12,
-    width: '100%',
-    alignItems: 'center',
-  },
-  buttonText: {
-    color: '#101827',
-    fontSize: 17,
-    fontWeight: 'bold',
-  },
-  footer: {
-    color: '#8491A3',
-    fontSize: 12,
-    marginTop: 35,
-    textAlign: 'center',
-  },
+  button: { width: '100%', marginTop: 36 },
+  footer: { color: COLORS.muted, fontSize: FONTS.caption, marginTop: 26 },
 });

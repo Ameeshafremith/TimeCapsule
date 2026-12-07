@@ -1,5 +1,6 @@
 
 import React, { useState, useCallback } from 'react';
+import AuroraBackground from '../components/AuroraBackground';
 import {
   SafeAreaView,
   View,
@@ -78,6 +79,7 @@ export default function MemoriesScreen({ navigation }) {
 
   return (
     <SafeAreaView style={styles.container}>
+      <AuroraBackground />
       <Text style={styles.heading}>My Memories</Text>
 
       <Text style={styles.subtitle}>
@@ -88,7 +90,7 @@ export default function MemoriesScreen({ navigation }) {
         {memories.length} {memories.length === 1 ? 'Memory' : 'Memories'} Saved
       </Text>
 
-      <ScrollView showsVerticalScrollIndicator={false}>
+      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 120 }}>
         {memories.length === 0 ? (
           <View style={styles.emptyContainer}>
             <Text style={styles.emptyIcon}>⌛</Text>
@@ -146,22 +148,22 @@ export default function MemoriesScreen({ navigation }) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#101827',
+    backgroundColor: '#070514',
     paddingHorizontal: 22,
     paddingTop: 25,
   },
   heading: {
-    color: '#E4C477',
+    color: '#B9A8FF',
     fontSize: 28,
     fontWeight: 'bold',
   },
   subtitle: {
-    color: '#B8C2D1',
+    color: '#C4C0E0',
     fontSize: 15,
     marginTop: 10,
   },
   count: {
-    color: '#E4C477',
+    color: '#B9A8FF',
     fontSize: 14,
     fontWeight: '600',
     marginTop: 25,
@@ -174,25 +176,25 @@ const styles = StyleSheet.create({
   },
   emptyIcon: {
     fontSize: 55,
-    color: '#C6A45C',
+    color: '#8B6BFF',
   },
   emptyTitle: {
-    color: '#E4C477',
+    color: '#B9A8FF',
     fontSize: 20,
     fontWeight: 'bold',
     marginTop: 20,
   },
   emptyText: {
-    color: '#8491A3',
+    color: '#9A97B8',
     fontSize: 14,
     textAlign: 'center',
     marginTop: 10,
     lineHeight: 22,
   },
   memoryCard: {
-    backgroundColor: '#172438',
+    backgroundColor: 'rgba(255,255,255,0.08)',
     borderWidth: 1,
-    borderColor: '#263449',
+    borderColor: 'rgba(255,255,255,0.16)',
     borderRadius: 15,
     padding: 18,
     marginBottom: 16,
@@ -203,7 +205,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   category: {
-    color: '#C6A45C',
+    color: '#8B6BFF',
     fontSize: 12,
     fontWeight: 'bold',
     textTransform: 'uppercase',
@@ -217,12 +219,12 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
   },
   editText: {
-    color: '#E4C477',
+    color: '#B9A8FF',
     fontSize: 13,
     fontWeight: '600',
   },
   deleteText: {
-    color: '#F08080',
+    color: '#FF7A90',
     fontSize: 13,
     fontWeight: '600',
   },
@@ -233,12 +235,12 @@ const styles = StyleSheet.create({
     marginTop: 15,
   },
   memoryDate: {
-    color: '#8491A3',
+    color: '#9A97B8',
     fontSize: 12,
     marginTop: 7,
   },
   memoryStory: {
-    color: '#B8C2D1',
+    color: '#C4C0E0',
     fontSize: 14,
     lineHeight: 22,
     marginTop: 12,

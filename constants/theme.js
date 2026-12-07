@@ -41,10 +41,32 @@ export const GRADIENTS = {
 
 // Dimmed aurora lights. Peak opacity per blob (0..1). Keep these low.
 export const AURORA = [
-  { color: '#7C5CFF', size: 300, top: 40, left: 150, opacity: 0.34, speed: 0.12 },
-  { color: '#E64FD0', size: 320, top: 360, left: -150, opacity: 0.26, speed: 0.28 },
-  { color: '#22C7E8', size: 260, top: 640, left: 140, opacity: 0.2, speed: 0.46 },
+  {
+    color: '#7C5CFF',
+    size: 620,
+    top: -100,
+    left: 30,
+    opacity: 0.30,
+    speed: 0.12,
+  },
+  {
+    color: '#E64FD0',
+    size: 680,
+    top: 280,
+    left: -260,
+    opacity: 0.24,
+    speed: 0.28,
+  },
+  {
+    color: '#22C7E8',
+    size: 620,
+    top: 650,
+    left: 80,
+    opacity: 0.19,
+    speed: 0.46,
+  },
 ];
+
 
 export const RADII = {
   small: 12,

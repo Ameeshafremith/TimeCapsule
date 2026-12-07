@@ -4,7 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 
 import AuroraBackground from '../components/AuroraBackground';
-import GlassCard from '../components/GlassCard';
+//import GlassCard from '../components/GlassCard';
 import GradientButton from '../components/GradientButton';
 import { COLORS, FONTS } from '../constants/theme';
 
@@ -15,11 +15,15 @@ export default function WelcomeScreen({ navigation }) {
       <AuroraBackground />
 
       <SafeAreaView style={styles.content}>
-        <GlassCard style={styles.iconCard} padding={0}>
-          <View style={styles.iconInner}>
-            <Ionicons name="hourglass-outline" size={52} color={COLORS.violetLight} />
-          </View>
-        </GlassCard>
+        
+        <View style={styles.iconCard}>
+          <Ionicons
+            name="hourglass-outline"
+            size={58}
+            color={COLORS.violetLight}
+          />
+        </View>
+
 
         <Text style={styles.appName}>TimeCapsule</Text>
 
@@ -54,7 +58,19 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: 30,
   },
-  iconCard: { width: 110, height: 110, borderRadius: 55, marginBottom: 28 },
+  
+  iconCard: {
+    width: 110,
+    height: 110,
+    borderRadius: 55,
+    marginBottom: 28,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'rgba(139,107,255,0.10)',
+    borderWidth: 1,
+    borderColor: 'rgba(185,168,255,0.18)',
+  },
+
   iconInner: { flex: 1, alignItems: 'center', justifyContent: 'center', height: 110 },
   appName: {
     color: COLORS.white,

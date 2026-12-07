@@ -69,6 +69,14 @@ export default function CapsulesScreen() {
     return `${day}/${month}/${year}`;
   };
 
+  const getTomorrowStart = () => {
+    const tomorrow = new Date();
+    tomorrow.setDate(tomorrow.getDate() + 1);
+    tomorrow.setHours(0, 0, 0, 0);
+
+    return tomorrow;
+  };
+
   const handleDateChange = (event, selectedDate) => {
     setShowDatePicker(false);
 
@@ -234,10 +242,10 @@ export default function CapsulesScreen() {
 
           {showDatePicker && (
             <DateTimePicker
-              value={openingDate || new Date(Date.now() + 86400000)}
+              value={openingDate || getTomorrowStart()}
               mode="date"
               display="default"
-              minimumDate={new Date(Date.now() + 86400000)}
+              minimumDate={getTomorrowStart()}
               onChange={handleDateChange}
             />
           )}

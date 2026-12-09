@@ -12,7 +12,7 @@ import {
 
 import { Ionicons } from '@expo/vector-icons';
 import DateTimePicker from '@react-native-community/datetimepicker';
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useAccountStorage } from '../utils/accountStorage';
 
 import ParallaxScrollView from '../components/ParallaxScrollView';
 import GlassCard from '../components/GlassCard';
@@ -38,6 +38,7 @@ const CATEGORIES = [
 ];
 
 export default function CreateMemoryScreen({ navigation, route }) {
+  const AsyncStorage = useAccountStorage();
   const memoryToEdit = route.params?.memoryToEdit;
 
   const [title, setTitle] = useState('');

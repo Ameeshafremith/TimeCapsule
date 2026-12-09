@@ -1,11 +1,10 @@
-
-import React, { useEffect, useRef, useState } from 'react';
-import AuroraBackground from '../components/AuroraBackground';
-import GlassCard from '../components/GlassCard';
-import GradientButton from '../components/GradientButton';
-import { COLORS } from '../constants/theme';
-import { getCapsuleStatus, parseCapsules } from '../utils/capsuleLifecycle';
-import { parseMemoryRecords } from '../utils/memoryStorage';
+import React, { useEffect, useRef, useState } from "react";
+import AuroraBackground from "../components/AuroraBackground";
+import GlassCard from "../components/GlassCard";
+import GradientButton from "../components/GradientButton";
+import { COLORS } from "../constants/theme";
+import { getCapsuleStatus, parseCapsules } from "../utils/capsuleLifecycle";
+import { parseMemoryRecords } from "../utils/memoryStorage";
 
 import {
   SafeAreaView,
@@ -21,17 +20,18 @@ import {
   Animated,
   Easing,
   AccessibilityInfo,
-} from 'react-native';
+} from "react-native";
 
-import DateTimePicker from '@react-native-community/datetimepicker';
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import { useFocusEffect } from '@react-navigation/native';
+import DateTimePicker from "@react-native-community/datetimepicker";
+import { useAccountStorage } from "../utils/accountStorage";
+import { useFocusEffect } from "@react-navigation/native";
 
 export default function CapsulesScreen() {
-  const [filter, setFilter] = useState('all');
-  const [query, setQuery] = useState('');
-  const [title, setTitle] = useState('');
-  const [message, setMessage] = useState('');
+  const AsyncStorage = useAccountStorage();
+  const [filter, setFilter] = useState("all");
+  const [query, setQuery] = useState("");
+  const [title, setTitle] = useState("");
+  const [message, setMessage] = useState("");
   const [openingDate, setOpeningDate] = useState(null);
   const [showDatePicker, setShowDatePicker] = useState(false);
   const [capsules, setCapsules] = useState([]);
@@ -52,8 +52,8 @@ export default function CapsulesScreen() {
 
   const loadData = async () => {
     try {
-      const storedCapsules = await AsyncStorage.getItem('capsules');
-      const storedMemories = await AsyncStorage.getItem('memories');
+      const storedCapsules = await AsyncStorage.getItem("capsules");
+      const storedMemories = await AsyncStorage.getItem("memories");
       const parsedCapsules = parseCapsules(storedCapsules);
       const parsedMemories = parseMemoryRecords(storedMemories);
 
@@ -61,11 +61,11 @@ export default function CapsulesScreen() {
       setMemories(parsedMemories);
       setStorageHealthy(true);
     } catch (error) {
-      console.error('Error loading capsule data:', error);
+      console.error("Error loading capsule data:", error);
       setStorageHealthy(false);
       Alert.alert(
-        'Storage Needs Attention',
-        'Capsule data could not be safely validated. Your saved data has not been overwritten. Please close and reopen the app, and do not create, edit, open, or delete capsules until the data issue is resolved.'
+        "Storage Needs Attention",
+        "Capsule data could not be safely validated. Your saved data has not been overwritten. Please close and reopen the app, and do not create, edit, open, or delete capsules until the data issue is resolved.",
       );
     }
   };
@@ -73,15 +73,15 @@ export default function CapsulesScreen() {
   useFocusEffect(
     React.useCallback(() => {
       loadData();
-    }, [])
+    }, []),
   );
 
   useEffect(() => {
     AccessibilityInfo.isReduceMotionEnabled().then(setReduceMotion);
 
     const subscription = AccessibilityInfo.addEventListener(
-      'reduceMotionChanged',
-      setReduceMotion
+      "reduceMotionChanged",
+      setReduceMotion,
     );
 
     return () => subscription.remove();
@@ -108,7 +108,7 @@ export default function CapsulesScreen() {
           useNativeDriver: true,
         }),
         Animated.delay(450),
-      ])
+      ]),
     );
 
     bounce.start();
@@ -160,7 +160,7 @@ export default function CapsulesScreen() {
     const difference = new Date(openingDate).getTime() - currentTime.getTime();
 
     if (difference <= 0) {
-      return 'Ready to open!';
+      return "Ready to open!";
     }
 
     const totalSeconds = Math.floor(difference / 1000);
@@ -185,8 +185,8 @@ export default function CapsulesScreen() {
   };
 
   const formatDate = (selectedDate) => {
-    const day = String(selectedDate.getDate()).padStart(2, '0');
-    const month = String(selectedDate.getMonth() + 1).padStart(2, '0');
+    const day = String(selectedDate.getDate()).padStart(2, "0");
+    const month = String(selectedDate.getMonth() + 1).padStart(2, "0");
     const year = selectedDate.getFullYear();
 
     return `${day}/${month}/${year}`;
@@ -203,7 +203,7 @@ export default function CapsulesScreen() {
   const handleDateChange = (event, selectedDate) => {
     setShowDatePicker(false);
 
-    if (event.type === 'set' && selectedDate) {
+    if (event.type === "set" && selectedDate) {
       const date = new Date(selectedDate);
       date.setHours(0, 0, 0, 0);
       setOpeningDate(date);
@@ -224,31 +224,29 @@ export default function CapsulesScreen() {
     if (!storageHealthy || operationLock.current) return;
     const currentDate = new Date();
 
-    if (getCapsuleStatus(capsule, currentDate.getTime()) === 'locked') {
+    if (getCapsuleStatus(capsule, currentDate.getTime()) === "locked") {
       Alert.alert(
-        'Capsule Locked 🔒',
-        'This capsule is not ready to open yet!'
+        "Capsule Locked 🔒",
+        "This capsule is not ready to open yet!",
       );
       return;
     }
 
     try {
       operationLock.current = true;
-      const latest = parseCapsules(await AsyncStorage.getItem('capsules'));
-      const fresh = latest.find(item => item.id === capsule.id);
-      if (!fresh || getCapsuleStatus(fresh) === 'locked') throw new Error('Capsule unavailable');
+      const latest = parseCapsules(await AsyncStorage.getItem("capsules"));
+      const fresh = latest.find((item) => item.id === capsule.id);
+      if (!fresh || getCapsuleStatus(fresh) === "locked")
+        throw new Error("Capsule unavailable");
       capsule = fresh;
-      const openedCapsule = capsule.opened ? capsule : { ...capsule, opened: true, openedAt: new Date().toISOString() };
+      const openedCapsule = capsule.opened
+        ? capsule
+        : { ...capsule, opened: true, openedAt: new Date().toISOString() };
       const updatedCapsules = latest.map((item) =>
-        item.id === capsule.id
-          ? openedCapsule
-          : item
+        item.id === capsule.id ? openedCapsule : item,
       );
 
-      await AsyncStorage.setItem(
-        'capsules',
-        JSON.stringify(updatedCapsules)
-      );
+      await AsyncStorage.setItem("capsules", JSON.stringify(updatedCapsules));
 
       setCapsules(updatedCapsules);
 
@@ -260,8 +258,8 @@ export default function CapsulesScreen() {
         setIsOpening(false);
       }
     } catch (error) {
-      console.error('Error opening capsule:', error);
-      Alert.alert('Error', 'Could not open this capsule.');
+      console.error("Error opening capsule:", error);
+      Alert.alert("Error", "Could not open this capsule.");
     } finally {
       operationLock.current = false;
     }
@@ -271,15 +269,15 @@ export default function CapsulesScreen() {
     if (!storageHealthy || operationLock.current) return;
     if (capsule.opened) {
       Alert.alert(
-        'Capsule Already Opened',
-        'Opened capsules cannot be edited.'
+        "Capsule Already Opened",
+        "Opened capsules cannot be edited.",
       );
       return;
     }
 
     setEditingCapsuleId(capsule.id);
-    setTitle(capsule.title || '');
-    setMessage(capsule.message || '');
+    setTitle(capsule.title || "");
+    setMessage(capsule.message || "");
     setOpeningDate(new Date(capsule.openingDate));
     setSelectedMemoryIds(capsule.memoryIds || []);
 
@@ -289,8 +287,8 @@ export default function CapsulesScreen() {
 
   const cancelCapsuleEdit = () => {
     setEditingCapsuleId(null);
-    setTitle('');
-    setMessage('');
+    setTitle("");
+    setMessage("");
     setOpeningDate(null);
     setSelectedMemoryIds([]);
     setShowDatePicker(false);
@@ -299,28 +297,30 @@ export default function CapsulesScreen() {
   const handleDeleteCapsule = (capsule) => {
     if (!storageHealthy || operationLock.current) return;
     Alert.alert(
-      'Delete Time Capsule?',
+      "Delete Time Capsule?",
       `Are you sure you want to delete "${capsule.title}"? This cannot be undone.`,
       [
         {
-          text: 'Cancel',
-          style: 'cancel',
+          text: "Cancel",
+          style: "cancel",
         },
         {
-          text: 'Delete',
-          style: 'destructive',
+          text: "Delete",
+          style: "destructive",
           onPress: async () => {
             if (operationLock.current) return;
             operationLock.current = true;
             try {
-              const latest = parseCapsules(await AsyncStorage.getItem('capsules'));
+              const latest = parseCapsules(
+                await AsyncStorage.getItem("capsules"),
+              );
               const updatedCapsules = latest.filter(
-                (item) => item.id !== capsule.id
+                (item) => item.id !== capsule.id,
               );
 
               await AsyncStorage.setItem(
-                'capsules',
-                JSON.stringify(updatedCapsules)
+                "capsules",
+                JSON.stringify(updatedCapsules),
               );
 
               setCapsules(updatedCapsules);
@@ -334,36 +334,38 @@ export default function CapsulesScreen() {
                 cancelCapsuleEdit();
               }
             } catch (error) {
-              console.error('Error deleting capsule:', error);
-              Alert.alert('Error', 'Could not delete this capsule.');
+              console.error("Error deleting capsule:", error);
+              Alert.alert("Error", "Could not delete this capsule.");
             } finally {
               operationLock.current = false;
             }
           },
         },
-      ]
+      ],
     );
   };
 
   const handleSave = async () => {
     if (!storageHealthy) {
-      Alert.alert('Storage Unavailable', 'Capsule data could not be validated. No changes were saved.');
+      Alert.alert(
+        "Storage Unavailable",
+        "Capsule data could not be validated. No changes were saved.",
+      );
       return;
     }
     if (operationLock.current) return;
-    if (!title.trim() || !message.trim() || !openingDate || Number.isNaN(new Date(openingDate).getTime())) {
-      Alert.alert(
-        'Missing Information',
-        'Please complete all fields.'
-      );
+    if (
+      !title.trim() ||
+      !message.trim() ||
+      !openingDate ||
+      Number.isNaN(new Date(openingDate).getTime())
+    ) {
+      Alert.alert("Missing Information", "Please complete all fields.");
       return;
     }
 
     if (openingDate.getTime() <= Date.now()) {
-      Alert.alert(
-        'Invalid Date',
-        'Please choose a future opening date.'
-      );
+      Alert.alert("Invalid Date", "Please choose a future opening date.");
       return;
     }
 
@@ -373,17 +375,29 @@ export default function CapsulesScreen() {
     operationLock.current = true;
 
     try {
-      const latest = parseCapsules(await AsyncStorage.getItem('capsules'));
-      const freshMemories = parseMemoryRecords(await AsyncStorage.getItem('memories'));
-      const availableMemoryIds = new Set(freshMemories.map((memory) => memory?.id).filter(Boolean));
-      const validMemoryIds = [...new Set(selectedMemoryIds)].filter((id) => availableMemoryIds.has(id));
-      if (validMemoryIds.length !== selectedMemoryIds.length) throw new Error('Linked memories changed; refresh and select again.');
+      const latest = parseCapsules(await AsyncStorage.getItem("capsules"));
+      const freshMemories = parseMemoryRecords(
+        await AsyncStorage.getItem("memories"),
+      );
+      const availableMemoryIds = new Set(
+        freshMemories.map((memory) => memory?.id).filter(Boolean),
+      );
+      const validMemoryIds = [...new Set(selectedMemoryIds)].filter((id) =>
+        availableMemoryIds.has(id),
+      );
+      if (validMemoryIds.length !== selectedMemoryIds.length)
+        throw new Error("Linked memories changed; refresh and select again.");
       let updatedCapsules;
 
       if (editingCapsuleId) {
-        const capsuleExists = latest.some((capsule) => capsule.id === editingCapsuleId && !capsule.opened);
+        const capsuleExists = latest.some(
+          (capsule) => capsule.id === editingCapsuleId && !capsule.opened,
+        );
         if (!capsuleExists) {
-          Alert.alert('Capsule Not Found', 'This capsule is no longer available. Please refresh and try again.');
+          Alert.alert(
+            "Capsule Not Found",
+            "This capsule is no longer available. Please refresh and try again.",
+          );
           return;
         }
         updatedCapsules = latest.map((capsule) =>
@@ -395,11 +409,11 @@ export default function CapsulesScreen() {
                 openingDate: openingDate.toISOString(),
                 memoryIds: validMemoryIds,
               }
-            : capsule
+            : capsule,
         );
       } else {
         const newCapsule = {
-          id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`, 
+          id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
           title: title.trim(),
           message: message.trim(),
           openingDate: openingDate.toISOString(),
@@ -411,43 +425,48 @@ export default function CapsulesScreen() {
         updatedCapsules = [...latest, newCapsule];
       }
 
-      await AsyncStorage.setItem(
-        'capsules',
-        JSON.stringify(updatedCapsules)
-      );
+      await AsyncStorage.setItem("capsules", JSON.stringify(updatedCapsules));
 
       setCapsules(updatedCapsules);
 
       Alert.alert(
-        editingCapsuleId ? 'Capsule Updated!' : 'Time Capsule Created!',
+        editingCapsuleId ? "Capsule Updated!" : "Time Capsule Created!",
         editingCapsuleId
-          ? 'Your time capsule has been successfully updated.'
-          : 'Your message and selected memories have been safely stored for the future.'
+          ? "Your time capsule has been successfully updated."
+          : "Your message and selected memories have been safely stored for the future.",
       );
 
-      setTitle('');
-      setMessage('');
+      setTitle("");
+      setMessage("");
       setOpeningDate(null);
       setSelectedMemoryIds([]);
       setEditingCapsuleId(null);
     } catch (error) {
-      console.error('Error saving capsule:', error);
-      Alert.alert('Error', 'Could not save your time capsule.');
+      console.error("Error saving capsule:", error);
+      Alert.alert("Error", "Could not save your time capsule.");
     } finally {
       operationLock.current = false;
       setSaving(false);
     }
   };
 
-
-  const visibleCapsules = capsules.filter(c => (filter === 'all' || getCapsuleStatus(c, currentTime.getTime()) === filter) && c.title.toLowerCase().includes(query.trim().toLowerCase()));
+  const visibleCapsules = capsules.filter(
+    (c) =>
+      (filter === "all" ||
+        getCapsuleStatus(c, currentTime.getTime()) === filter) &&
+      c.title.toLowerCase().includes(query.trim().toLowerCase()),
+  );
 
   return (
     <SafeAreaView style={styles.container}>
       <AuroraBackground />
       <StatusBar barStyle="light-content" backgroundColor="#070514" />
 
-      <ScrollView ref={scrollRef} showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 120 }}>
+      <ScrollView
+        ref={scrollRef}
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={{ paddingBottom: 120 }}
+      >
         <Text style={styles.eyebrow}>YOUR FUTURE, SEALED</Text>
         <Text style={styles.heading}>Time Capsules ✨</Text>
 
@@ -456,12 +475,17 @@ export default function CapsulesScreen() {
         </Text>
         {!storageHealthy && (
           <View style={styles.storageWarning}>
-            <Text style={styles.storageWarningText}>Saved capsule data needs attention. Editing is temporarily disabled to protect your memories.</Text>
+            <Text style={styles.storageWarningText}>
+              Saved capsule data needs attention. Editing is temporarily
+              disabled to protect your memories.
+            </Text>
           </View>
         )}
 
         <GlassCard style={styles.form} padding={20}>
-          <Text style={styles.formHeading}>{editingCapsuleId ? 'Edit your capsule' : 'Create a new capsule'}</Text>
+          <Text style={styles.formHeading}>
+            {editingCapsuleId ? "Edit your capsule" : "Create a new capsule"}
+          </Text>
           <Text style={styles.label}>Capsule Title</Text>
 
           <TextInput
@@ -491,15 +515,9 @@ export default function CapsulesScreen() {
             onPress={() => setShowDatePicker(true)}
           >
             <Text
-              style={
-                openingDate
-                  ? styles.dateText
-                  : styles.placeholderText
-              }
+              style={openingDate ? styles.dateText : styles.placeholderText}
             >
-              {openingDate
-                ? formatDate(openingDate)
-                : 'Select a future date'}
+              {openingDate ? formatDate(openingDate) : "Select a future date"}
             </Text>
           </Pressable>
 
@@ -513,9 +531,7 @@ export default function CapsulesScreen() {
             />
           )}
 
-          <Text style={styles.label}>
-            Select Memories to Include
-          </Text>
+          <Text style={styles.label}>Select Memories to Include</Text>
 
           <Text style={styles.selectionHint}>
             Choose memories you want to keep inside this capsule.
@@ -542,17 +558,15 @@ export default function CapsulesScreen() {
                 >
                   <View style={styles.memoryCheckbox}>
                     <Text style={styles.checkboxText}>
-                      {isSelected ? '✓' : ''}
+                      {isSelected ? "✓" : ""}
                     </Text>
                   </View>
 
                   <View style={styles.memoryDetails}>
-                    <Text style={styles.memoryTitle}>
-                      {memory.title}
-                    </Text>
+                    <Text style={styles.memoryTitle}>{memory.title}</Text>
 
                     <Text style={styles.memoryDate}>
-                      {memory.date || 'Saved memory'}
+                      {memory.date || "Saved memory"}
                     </Text>
                   </View>
                 </Pressable>
@@ -565,8 +579,14 @@ export default function CapsulesScreen() {
           </Text>
 
           <GradientButton
-            title={saving ? 'Saving...' : editingCapsuleId ? 'Save Capsule Changes' : 'Create Time Capsule'}
-            icon={editingCapsuleId ? 'save-outline' : 'add-circle-outline'}
+            title={
+              saving
+                ? "Saving..."
+                : editingCapsuleId
+                  ? "Save Capsule Changes"
+                  : "Create Time Capsule"
+            }
+            icon={editingCapsuleId ? "save-outline" : "add-circle-outline"}
             onPress={handleSave}
             disabled={saving || !storageHealthy}
             style={styles.primaryAction}
@@ -576,9 +596,7 @@ export default function CapsulesScreen() {
               style={styles.cancelEditButton}
               onPress={cancelCapsuleEdit}
             >
-              <Text style={styles.cancelEditButtonText}>
-                Cancel Editing
-              </Text>
+              <Text style={styles.cancelEditButtonText}>Cancel Editing</Text>
             </Pressable>
           )}
         </GlassCard>
@@ -587,88 +605,149 @@ export default function CapsulesScreen() {
           Your Capsules ({capsules.length})
         </Text>
 
-        <TextInput style={[styles.input, { marginBottom: 12 }]} placeholder="Search capsule titles" placeholderTextColor={COLORS.muted} value={query} onChangeText={setQuery} />
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 16 }}>
-          {['all', 'locked', 'available', 'opened'].map(status => (
-            <Pressable key={status} accessibilityRole="button" accessibilityState={{ selected: filter === status }} onPress={() => setFilter(status)} style={[styles.filterChip, filter === status && { borderColor: COLORS.violet, backgroundColor: COLORS.surfaceStrong }]}>
-              <Text style={{ color: status === 'available' ? COLORS.ready : COLORS.textSecondary, fontWeight: '600' }}>{status === 'all' ? 'All' : status[0].toUpperCase() + status.slice(1)}</Text>
+        <TextInput
+          style={[styles.input, { marginBottom: 12 }]}
+          placeholder="Search capsule titles"
+          placeholderTextColor={COLORS.muted}
+          value={query}
+          onChangeText={setQuery}
+        />
+        <View
+          style={{
+            flexDirection: "row",
+            flexWrap: "wrap",
+            gap: 8,
+            marginBottom: 16,
+          }}
+        >
+          {["all", "locked", "available", "opened"].map((status) => (
+            <Pressable
+              key={status}
+              accessibilityRole="button"
+              accessibilityState={{ selected: filter === status }}
+              onPress={() => setFilter(status)}
+              style={[
+                styles.filterChip,
+                filter === status && {
+                  borderColor: COLORS.violet,
+                  backgroundColor: COLORS.surfaceStrong,
+                },
+              ]}
+            >
+              <Text
+                style={{
+                  color:
+                    status === "available"
+                      ? COLORS.ready
+                      : COLORS.textSecondary,
+                  fontWeight: "600",
+                }}
+              >
+                {status === "all"
+                  ? "All"
+                  : status[0].toUpperCase() + status.slice(1)}
+              </Text>
             </Pressable>
           ))}
         </View>
-        {!storageHealthy ? <GradientButton title="Retry loading" variant="ghost" onPress={loadData} /> : visibleCapsules.length === 0 ? (
+        {!storageHealthy ? (
+          <GradientButton
+            title="Retry loading"
+            variant="ghost"
+            onPress={loadData}
+          />
+        ) : visibleCapsules.length === 0 ? (
           <View style={styles.emptyCard}>
             <Text style={styles.emptyIcon}>⌛</Text>
-            <Text style={styles.emptyTitle}>{capsules.length ? "No matching capsules" : "No Capsules Yet"}</Text>
+            <Text style={styles.emptyTitle}>
+              {capsules.length ? "No matching capsules" : "No Capsules Yet"}
+            </Text>
             <Text style={styles.emptyText}>
-              {capsules.length ? "Try a different search or filter." : "Your future messages will appear here."}
+              {capsules.length
+                ? "Try a different search or filter."
+                : "Your future messages will appear here."}
             </Text>
           </View>
         ) : (
-          visibleCapsules.slice().reverse().map((capsule) => (
-            <GlassCard style={styles.capsuleCard} padding={18} key={capsule.id}>
-              <Text style={styles.capsuleTitle}>
-                {capsule.title}
-              </Text>
+          visibleCapsules
+            .slice()
+            .reverse()
+            .map((capsule) => (
+              <GlassCard
+                style={styles.capsuleCard}
+                padding={18}
+                key={capsule.id}
+              >
+                <Text style={styles.capsuleTitle}>{capsule.title}</Text>
 
-              <Text style={styles.capsuleDate}>
-                Opens: {formatDate(new Date(capsule.openingDate))}
-              </Text>
+                <Text style={styles.capsuleDate}>
+                  Opens: {formatDate(new Date(capsule.openingDate))}
+                </Text>
 
-              <Text style={styles.capsuleMemoryCount}>
-                📸 {(capsule.memoryIds || []).length} memories included
-              </Text>
+                <Text style={styles.capsuleMemoryCount}>
+                  📸 {(capsule.memoryIds || []).length} memories included
+                </Text>
 
-              {getCapsuleStatus(capsule, currentTime.getTime()) !== 'locked' ? (
-                <Animated.View
-                  style={[
-                    styles.openButtonAnimated,
-                    !capsule.opened && {
-                      transform: [{
-                        translateY: bounceAnim.interpolate({
-                          inputRange: [0, 1],
-                          outputRange: [0, -5],
-                        }),
-                      }],
-                    },
-                  ]}
-                >
-                  <GradientButton title={capsule.opened ? 'View Opened Capsule' : 'Open Capsule'} icon={capsule.opened ? 'lock-open-outline' : 'gift-outline'} variant={capsule.opened ? 'ghost' : 'ready'} onPress={() => handleOpenCapsule(capsule)} style={styles.primaryAction} />
-                </Animated.View>
-              ) : (
-                <View style={styles.countdownContainer}>
-                  <Text style={styles.lockedText}>
-                    🔒 Capsule Locked
-                  </Text>
-
-                  <Text style={styles.countdownText}>
-                    Opens in {getCapsuleCountdown(capsule.openingDate)}
-                  </Text>
-                </View>
-              )}
-
-              <View style={styles.capsuleActions}>
-                {!capsule.opened && (
-                  <Pressable
-                    style={styles.editCapsuleButton}
-                    onPress={() => handleEditCapsule(capsule)}
+                {getCapsuleStatus(capsule, currentTime.getTime()) !==
+                "locked" ? (
+                  <Animated.View
+                    style={[
+                      styles.openButtonAnimated,
+                      !capsule.opened && {
+                        transform: [
+                          {
+                            translateY: bounceAnim.interpolate({
+                              inputRange: [0, 1],
+                              outputRange: [0, -5],
+                            }),
+                          },
+                        ],
+                      },
+                    ]}
                   >
-                    <Text style={styles.editCapsuleButtonText}>
-                      ✏️ Edit
+                    <GradientButton
+                      title={
+                        capsule.opened ? "View Opened Capsule" : "Open Capsule"
+                      }
+                      icon={
+                        capsule.opened ? "lock-open-outline" : "gift-outline"
+                      }
+                      variant={capsule.opened ? "ghost" : "ready"}
+                      onPress={() => handleOpenCapsule(capsule)}
+                      style={styles.primaryAction}
+                    />
+                  </Animated.View>
+                ) : (
+                  <View style={styles.countdownContainer}>
+                    <Text style={styles.lockedText}>🔒 Capsule Locked</Text>
+
+                    <Text style={styles.countdownText}>
+                      Opens in {getCapsuleCountdown(capsule.openingDate)}
                     </Text>
-                  </Pressable>
+                  </View>
                 )}
 
-                <Pressable
-                  style={styles.deleteCapsuleButton}
-                  onPress={() => handleDeleteCapsule(capsule)}
-                >
-                  <Text style={styles.deleteCapsuleButtonText}>
-                    🗑️ Delete
-                  </Text>
-                </Pressable>
-              </View>
-            </GlassCard>
-          ))
+                <View style={styles.capsuleActions}>
+                  {!capsule.opened && (
+                    <Pressable
+                      style={styles.editCapsuleButton}
+                      onPress={() => handleEditCapsule(capsule)}
+                    >
+                      <Text style={styles.editCapsuleButtonText}>✏️ Edit</Text>
+                    </Pressable>
+                  )}
+
+                  <Pressable
+                    style={styles.deleteCapsuleButton}
+                    onPress={() => handleDeleteCapsule(capsule)}
+                  >
+                    <Text style={styles.deleteCapsuleButtonText}>
+                      🗑️ Delete
+                    </Text>
+                  </Pressable>
+                </View>
+              </GlassCard>
+            ))
         )}
       </ScrollView>
 
@@ -690,7 +769,13 @@ export default function CapsulesScreen() {
                         {
                           rotate: chestAnim.interpolate({
                             inputRange: [0, 0.35, 0.7, 1, 1.12],
-                            outputRange: ['0deg', '-12deg', '10deg', '-4deg', '0deg'],
+                            outputRange: [
+                              "0deg",
+                              "-12deg",
+                              "10deg",
+                              "-4deg",
+                              "0deg",
+                            ],
                           }),
                         },
                         {
@@ -711,12 +796,14 @@ export default function CapsulesScreen() {
                     styles.celebrationIcon,
                     {
                       opacity: celebrationAnim,
-                      transform: [{
-                        scale: celebrationAnim.interpolate({
-                          inputRange: [0, 1],
-                          outputRange: [0.4, 1],
-                        }),
-                      }],
+                      transform: [
+                        {
+                          scale: celebrationAnim.interpolate({
+                            inputRange: [0, 1],
+                            outputRange: [0.4, 1],
+                          }),
+                        },
+                      ],
                     },
                   ]}
                 >
@@ -740,24 +827,18 @@ export default function CapsulesScreen() {
 
             {selectedCapsule && !isOpening && (
               <ScrollView showsVerticalScrollIndicator={false}>
-                <Text style={styles.modalTitle}>
-                  {selectedCapsule.title}
-                </Text>
+                <Text style={styles.modalTitle}>{selectedCapsule.title}</Text>
 
-                <Text style={styles.modalLabel}>
-                  Your Future Message
-                </Text>
+                <Text style={styles.modalLabel}>Your Future Message</Text>
 
                 <Text style={styles.modalMessage}>
                   {selectedCapsule.message}
                 </Text>
 
-                <Text style={styles.modalLabel}>
-                  Memories Inside
-                </Text>
+                <Text style={styles.modalLabel}>Memories Inside</Text>
 
                 {memories.filter((memory) =>
-                  (selectedCapsule.memoryIds || []).includes(memory.id)
+                  (selectedCapsule.memoryIds || []).includes(memory.id),
                 ).length === 0 ? (
                   <Text style={styles.modalMessage}>
                     No memories were included in this capsule.
@@ -765,7 +846,7 @@ export default function CapsulesScreen() {
                 ) : (
                   memories
                     .filter((memory) =>
-                      (selectedCapsule.memoryIds || []).includes(memory.id)
+                      (selectedCapsule.memoryIds || []).includes(memory.id),
                     )
                     .map((memory) => (
                       <View style={styles.modalMemoryCard} key={memory.id}>
@@ -791,9 +872,7 @@ export default function CapsulesScreen() {
                 style={styles.closeButton}
                 onPress={() => setSelectedCapsule(null)}
               >
-                <Text style={styles.closeButtonText}>
-                  Close Capsule
-                </Text>
+                <Text style={styles.closeButtonText}>Close Capsule</Text>
               </Pressable>
             )}
           </View>
@@ -803,11 +882,10 @@ export default function CapsulesScreen() {
   );
 }
 
-
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#070514',
+    backgroundColor: "#070514",
     paddingHorizontal: 22,
     paddingTop: 25,
   },
@@ -818,18 +896,36 @@ const styles = StyleSheet.create({
   header: {
     marginBottom: 25,
   },
-  eyebrow: { color: '#4FD8F0', fontSize: 11, fontWeight: '800', letterSpacing: 2.2, marginBottom: 8 },
-  formHeading: { color: '#FFFFFF', fontSize: 19, fontWeight: '800', marginBottom: 5 },
+  eyebrow: {
+    color: "#4FD8F0",
+    fontSize: 11,
+    fontWeight: "800",
+    letterSpacing: 2.2,
+    marginBottom: 8,
+  },
+  formHeading: {
+    color: "#FFFFFF",
+    fontSize: 19,
+    fontWeight: "800",
+    marginBottom: 5,
+  },
   primaryAction: { marginTop: 18 },
-  storageWarning: { marginTop: 16, padding: 13, borderRadius: 12, backgroundColor: 'rgba(255,122,144,0.12)', borderWidth: 1, borderColor: 'rgba(255,122,144,0.35)' },
-  storageWarningText: { color: '#FFB2C0', fontSize: 12, lineHeight: 18 },
+  storageWarning: {
+    marginTop: 16,
+    padding: 13,
+    borderRadius: 12,
+    backgroundColor: "rgba(255,122,144,0.12)",
+    borderWidth: 1,
+    borderColor: "rgba(255,122,144,0.35)",
+  },
+  storageWarningText: { color: "#FFB2C0", fontSize: 12, lineHeight: 18 },
   heading: {
-    color: '#FFFFFF',
+    color: "#FFFFFF",
     fontSize: 28,
-    fontWeight: 'bold',
+    fontWeight: "bold",
   },
   subtitle: {
-    color: '#B9A8FF',
+    color: "#B9A8FF",
     fontSize: 14,
     marginTop: 8,
   },
@@ -838,174 +934,181 @@ const styles = StyleSheet.create({
     marginBottom: 28,
   },
   label: {
-    color: '#B9A8FF',
+    color: "#B9A8FF",
     fontSize: 15,
-    fontWeight: '600',
+    fontWeight: "600",
     marginTop: 17,
     marginBottom: 9,
   },
   formCard: {
-    backgroundColor: 'rgba(255,255,255,0.08)',
-    borderColor: 'rgba(255,255,255,0.16)',
+    backgroundColor: "rgba(255,255,255,0.08)",
+    borderColor: "rgba(255,255,255,0.16)",
     borderWidth: 1,
     borderRadius: 18,
     padding: 18,
     marginBottom: 30,
   },
   inputLabel: {
-    color: '#B9A8FF',
+    color: "#B9A8FF",
     fontSize: 14,
-    fontWeight: 'bold',
+    fontWeight: "bold",
     marginBottom: 9,
     marginTop: 15,
   },
   input: {
-    backgroundColor: 'rgba(255,255,255,0.08)',
-    borderColor: 'rgba(255,255,255,0.16)',
+    backgroundColor: "rgba(255,255,255,0.08)",
+    borderColor: "rgba(255,255,255,0.16)",
     borderWidth: 1,
     borderRadius: 12,
     padding: 14,
-    color: '#FFFFFF',
+    color: "#FFFFFF",
     fontSize: 15,
   },
   messageInput: {
     height: 125,
   },
   placeholderText: {
-    color: '#9A97B8',
+    color: "#9A97B8",
     fontSize: 15,
   },
   dateText: {
-    color: '#FFFFFF',
+    color: "#FFFFFF",
     fontSize: 15,
   },
   selectionHint: {
-    color: '#9A97B8',
+    color: "#9A97B8",
     fontSize: 13,
     marginBottom: 10,
   },
   noMemories: {
-    backgroundColor: 'rgba(255,255,255,0.08)',
+    backgroundColor: "rgba(255,255,255,0.08)",
     padding: 15,
     borderRadius: 12,
   },
   noMemoriesText: {
-    color: '#9A97B8',
+    color: "#9A97B8",
     fontSize: 13,
   },
   memoryOption: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: 'rgba(255,255,255,0.08)',
-    borderColor: 'rgba(255,255,255,0.16)',
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: "rgba(255,255,255,0.08)",
+    borderColor: "rgba(255,255,255,0.16)",
     borderWidth: 1,
     borderRadius: 12,
     padding: 13,
     marginBottom: 9,
   },
   selectedMemoryOption: {
-    borderColor: '#8B6BFF',
-    backgroundColor: 'rgba(255,255,255,0.14)',
+    borderColor: "#8B6BFF",
+    backgroundColor: "rgba(255,255,255,0.14)",
   },
   memoryCheckbox: {
     width: 23,
     height: 23,
     borderWidth: 1.5,
-    borderColor: '#8B6BFF',
+    borderColor: "#8B6BFF",
     borderRadius: 6,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
     marginRight: 12,
   },
   checkboxText: {
-    color: '#B9A8FF',
+    color: "#B9A8FF",
     fontSize: 16,
-    fontWeight: 'bold',
+    fontWeight: "bold",
   },
   memoryDetails: {
     flex: 1,
   },
   memoryTitle: {
-    color: '#FFFFFF',
+    color: "#FFFFFF",
     fontSize: 14,
-    fontWeight: '600',
+    fontWeight: "600",
   },
   memoryDate: {
-    color: '#9A97B8',
+    color: "#9A97B8",
     fontSize: 12,
     marginTop: 5,
   },
   selectedCount: {
-    color: '#8B6BFF',
+    color: "#8B6BFF",
     fontSize: 13,
     marginTop: 8,
   },
   saveButton: {
-    backgroundColor: '#7C5CFF',
+    backgroundColor: "#7C5CFF",
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.35)',
+    borderColor: "rgba(255,255,255,0.35)",
     padding: 17,
     borderRadius: 12,
-    alignItems: 'center',
+    alignItems: "center",
     marginTop: 28,
   },
   disabledButton: {
     opacity: 0.6,
   },
   saveButtonText: {
-    color: '#FFFFFF',
+    color: "#FFFFFF",
     fontSize: 16,
-    fontWeight: 'bold',
+    fontWeight: "bold",
   },
   sectionTitle: {
-    color: '#FFFFFF',
+    color: "#FFFFFF",
     fontSize: 20,
-    fontWeight: 'bold',
+    fontWeight: "bold",
     marginBottom: 15,
   },
   emptyCard: {
-    backgroundColor: 'rgba(255,255,255,0.08)',
+    backgroundColor: "rgba(255,255,255,0.08)",
     borderRadius: 15,
     padding: 25,
-    alignItems: 'center',
+    alignItems: "center",
     marginBottom: 25,
   },
   emptyIcon: {
     fontSize: 40,
   },
   emptyTitle: {
-    color: '#B9A8FF',
+    color: "#B9A8FF",
     fontSize: 17,
-    fontWeight: 'bold',
+    fontWeight: "bold",
     marginTop: 12,
   },
   emptyText: {
-    color: '#9A97B8',
+    color: "#9A97B8",
     fontSize: 13,
     marginTop: 8,
-    textAlign: 'center',
+    textAlign: "center",
   },
-  filterChip: { paddingHorizontal: 13, paddingVertical: 10, borderRadius: 20, borderWidth: 1, borderColor: COLORS.surfaceBorder, backgroundColor: COLORS.surface },
+  filterChip: {
+    paddingHorizontal: 13,
+    paddingVertical: 10,
+    borderRadius: 20,
+    borderWidth: 1,
+    borderColor: COLORS.surfaceBorder,
+    backgroundColor: COLORS.surface,
+  },
   capsuleCard: { marginBottom: 16 },
   capsuleTitle: {
-    color: '#FFFFFF',
+    color: "#FFFFFF",
     fontSize: 18,
-    fontWeight: 'bold',
+    fontWeight: "bold",
   },
   capsuleDate: {
-    color: '#C4C0E0',
+    color: "#C4C0E0",
     fontSize: 13,
     marginTop: 10,
   },
   capsuleMemoryCount: {
-    color: '#C4C0E0',
+    color: "#C4C0E0",
     fontSize: 13,
     marginTop: 10,
   },
 
   capsuleActions: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: 10,
     marginTop: 16,
   },
@@ -1014,68 +1117,68 @@ const styles = StyleSheet.create({
     flex: 1,
     padding: 12,
     borderRadius: 10,
-    alignItems: 'center',
-    backgroundColor: 'rgba(139, 107, 255, 0.16)',
+    alignItems: "center",
+    backgroundColor: "rgba(139, 107, 255, 0.16)",
     borderWidth: 1,
-    borderColor: 'rgba(167, 139, 250, 0.35)',
+    borderColor: "rgba(167, 139, 250, 0.35)",
   },
 
   editCapsuleButtonText: {
-    color: '#C4B5FD',
+    color: "#C4B5FD",
     fontSize: 14,
-    fontWeight: '600',
+    fontWeight: "600",
   },
 
   deleteCapsuleButton: {
     flex: 1,
     padding: 12,
     borderRadius: 10,
-    alignItems: 'center',
-    backgroundColor: 'rgba(255, 75, 105, 0.10)',
+    alignItems: "center",
+    backgroundColor: "rgba(255, 75, 105, 0.10)",
     borderWidth: 1,
-    borderColor: 'rgba(255, 100, 120, 0.30)',
+    borderColor: "rgba(255, 100, 120, 0.30)",
   },
 
   deleteCapsuleButtonText: {
-    color: '#FF9BAE',
+    color: "#FF9BAE",
     fontSize: 14,
-    fontWeight: '600',
+    fontWeight: "600",
   },
 
   cancelEditButton: {
     marginTop: 12,
     padding: 14,
     borderRadius: 12,
-    alignItems: 'center',
-    backgroundColor: 'rgba(255,255,255,0.07)',
+    alignItems: "center",
+    backgroundColor: "rgba(255,255,255,0.07)",
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.16)',
+    borderColor: "rgba(255,255,255,0.16)",
   },
 
   cancelEditButtonText: {
-    color: '#C4C0E0',
+    color: "#C4C0E0",
     fontSize: 14,
-    fontWeight: '600',
+    fontWeight: "600",
   },
 
   countdownContainer: {
     marginTop: 12,
     padding: 12,
     borderRadius: 12,
-    backgroundColor: 'rgba(139, 107, 255, 0.10)',
+    backgroundColor: "rgba(139, 107, 255, 0.10)",
     borderWidth: 1,
-    borderColor: 'rgba(139, 107, 255, 0.18)',
+    borderColor: "rgba(139, 107, 255, 0.18)",
   },
 
   countdownText: {
-    color: '#C4B5FD',
+    color: "#C4B5FD",
     fontSize: 14,
-    fontWeight: '600',
+    fontWeight: "600",
     marginTop: 5,
     letterSpacing: 0.3,
   },
   lockedText: {
-    color: '#8B6BFF',
+    color: "#8B6BFF",
     fontSize: 12,
     marginTop: 12,
   },
@@ -1083,114 +1186,112 @@ const styles = StyleSheet.create({
     marginTop: 15,
   },
   openButton: {
-    backgroundColor: '#7C5CFF',
+    backgroundColor: "#7C5CFF",
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.35)',
+    borderColor: "rgba(255,255,255,0.35)",
     padding: 13,
     borderRadius: 10,
-    alignItems: 'center',
+    alignItems: "center",
   },
   openButtonText: {
-    color: '#FFFFFF',
+    color: "#FFFFFF",
     fontSize: 14,
-    fontWeight: 'bold',
+    fontWeight: "bold",
   },
   modalOverlay: {
     flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.8)',
-    justifyContent: 'center',
+    backgroundColor: "rgba(0,0,0,0.8)",
+    justifyContent: "center",
     padding: 20,
   },
   modalContent: {
     backgroundColor: COLORS.backgroundSecondary,
     borderRadius: 20,
     padding: 22,
-    maxHeight: '85%',
+    maxHeight: "85%",
   },
   openingCelebration: {
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
     paddingVertical: 34,
   },
   chestIcon: {
     fontSize: 76,
-    textAlign: 'center',
+    textAlign: "center",
   },
   celebrationIcon: {
     fontSize: 30,
     marginTop: 14,
   },
   openingCaption: {
-    color: '#C4C0E0',
+    color: "#C4C0E0",
     fontSize: 13,
-    textAlign: 'center',
+    textAlign: "center",
     marginTop: 8,
   },
   modalIcon: {
     fontSize: 42,
-    textAlign: 'center',
+    textAlign: "center",
   },
   modalHeading: {
-    color: '#B9A8FF',
+    color: "#B9A8FF",
     fontSize: 23,
-    fontWeight: 'bold',
-    textAlign: 'center',
+    fontWeight: "bold",
+    textAlign: "center",
     marginVertical: 12,
   },
   modalTitle: {
-    color: '#FFFFFF',
+    color: "#FFFFFF",
     fontSize: 20,
-    fontWeight: 'bold',
+    fontWeight: "bold",
     marginBottom: 15,
   },
   modalLabel: {
-    color: '#B9A8FF',
+    color: "#B9A8FF",
     fontSize: 15,
-    fontWeight: 'bold',
+    fontWeight: "bold",
     marginTop: 15,
     marginBottom: 8,
   },
   modalMessage: {
-    color: '#FFFFFF',
+    color: "#FFFFFF",
     fontSize: 15,
     lineHeight: 23,
   },
   modalMemoryCard: {
-    backgroundColor: 'rgba(7,5,20,0.55)',
+    backgroundColor: "rgba(7,5,20,0.55)",
     borderRadius: 12,
     padding: 14,
     marginTop: 10,
   },
   modalMemoryTitle: {
-    color: '#B9A8FF',
+    color: "#B9A8FF",
     fontSize: 16,
-    fontWeight: 'bold',
+    fontWeight: "bold",
   },
   modalMemoryDate: {
-    color: '#9A97B8',
+    color: "#9A97B8",
     fontSize: 12,
     marginTop: 5,
   },
   modalMemoryStory: {
-    color: '#FFFFFF',
+    color: "#FFFFFF",
     fontSize: 14,
     lineHeight: 21,
     marginTop: 10,
   },
   closeButton: {
-    backgroundColor: '#7C5CFF',
+    backgroundColor: "#7C5CFF",
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.35)',
+    borderColor: "rgba(255,255,255,0.35)",
     padding: 15,
     borderRadius: 12,
-    alignItems: 'center',
+    alignItems: "center",
     marginTop: 20,
   },
   closeButtonText: {
-    color: '#FFFFFF',
+    color: "#FFFFFF",
     fontSize: 15,
-    fontWeight: 'bold',
+    fontWeight: "bold",
   },
 });
-
-

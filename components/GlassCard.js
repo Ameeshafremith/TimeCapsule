@@ -30,11 +30,10 @@ const styles = StyleSheet.create({
     // fallback tint if blur is not supported
     backgroundColor: 'rgba(20, 16, 50, 0.55)',
   },
-  
   wash: { 
     backgroundColor: COLORS.surface 
   },
-
+  
   highlight: {
     position: 'absolute',
     top: 0,

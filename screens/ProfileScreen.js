@@ -1,3 +1,5 @@
+import { auth } from "../services/firebase";
+import { signOut, updateProfile } from "firebase/auth";
 import React, { useState, useCallback } from "react";
 import {
   SafeAreaView,
@@ -11,7 +13,7 @@ import {
 } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { Ionicons } from "@expo/vector-icons";
-import AsyncStorage from "@react-native-async-storage/async-storage";
+import { useAccountStorage } from "../utils/accountStorage";
 import { useFocusEffect } from "@react-navigation/native";
 import AuroraBackground from "../components/AuroraBackground";
 import GlassCard from "../components/GlassCard";
@@ -19,6 +21,7 @@ import GradientButton from "../components/GradientButton";
 import { COLORS, GRADIENTS } from "../constants/theme";
 
 export default function ProfileScreen() {
+  const AsyncStorage = useAccountStorage();
   const [name, setName] = useState("TimeCapsule User");
   const [editingName, setEditingName] = useState("");
   const [memoriesCount, setMemoriesCount] = useState(0);
@@ -36,7 +39,8 @@ export default function ProfileScreen() {
         setName(storedName);
         setEditingName(storedName);
       } else {
-        setEditingName("TimeCapsule User");
+        setName(auth.currentUser?.displayName || "TimeCapsule User");
+        setEditingName(auth.currentUser?.displayName || "TimeCapsule User");
       }
       setMemoriesCount(Array.isArray(memories) ? memories.length : 0);
       setCapsulesCount(Array.isArray(capsules) ? capsules.length : 0);
@@ -62,6 +66,7 @@ export default function ProfileScreen() {
     }
     try {
       const updatedName = editingName.trim();
+      await updateProfile(auth.currentUser, { displayName: updatedName });
       await AsyncStorage.setItem("profileName", updatedName);
       setName(updatedName);
       setEditingName(updatedName);
@@ -193,6 +198,36 @@ export default function ProfileScreen() {
           <InfoRow label="Platform" value="Expo React Native" />
         </GlassCard>
 
+        <GlassCard style={{ marginTop: 24 }}>
+          <Text style={styles.label}>SIGNED IN AS</Text>
+          <Text style={{ color: COLORS.text, marginBottom: 16 }}>
+            {auth.currentUser?.email}
+          </Text>
+          <GradientButton
+            title="Sign Out"
+            variant="ghost"
+            icon="log-out-outline"
+            onPress={() =>
+              Alert.alert(
+                "Sign out?",
+                "Your saved records will remain on this device.",
+                [
+                  { text: "Cancel", style: "cancel" },
+                  {
+                    text: "Sign out",
+                    onPress: async () => {
+                      try {
+                        await signOut(auth);
+                      } catch {
+                        Alert.alert("Sign out failed", "Please try again.");
+                      }
+                    },
+                  },
+                ],
+              )
+            }
+          />
+        </GlassCard>
         <Text style={styles.footer}>
           Made to preserve your precious moments ✨
         </Text>
@@ -291,16 +326,16 @@ const styles = StyleSheet.create({
     color: COLORS.white,
     fontSize: 15,
   },
-  saveButton: { 
-    marginTop: 15 
+  saveButton: {
+    marginTop: 15,
   },
-  statsContainer: { 
-    flexDirection: "row", 
-    gap: 13 
+  statsContainer: {
+    flexDirection: "row",
+    gap: 13,
   },
-  statCard: { 
-    flex: 1, 
-    alignItems: "center" 
+  statCard: {
+    flex: 1,
+    alignItems: "center",
   },
   statIconWrap: {
     width: 42,
@@ -310,8 +345,8 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     backgroundColor: "rgba(139,107,255,0.15)",
   },
-  cyanIconWrap: { 
-    backgroundColor: "rgba(79,216,240,0.12)" 
+  cyanIconWrap: {
+    backgroundColor: "rgba(79,216,240,0.12)",
   },
   statNumber: {
     color: COLORS.white,
@@ -319,13 +354,14 @@ const styles = StyleSheet.create({
     fontWeight: "800",
     marginTop: 10,
   },
-  statLabel: { 
-    color: COLORS.textSecondary, 
-    fontSize: 12, marginTop: 4 
+  statLabel: {
+    color: COLORS.textSecondary,
+    fontSize: 12,
+    marginTop: 4,
   },
-  aboutHeader: { 
-    flexDirection: "row", 
-    alignItems: "center" 
+  aboutHeader: {
+    flexDirection: "row",
+    alignItems: "center",
   },
   aboutIcon: {
     width: 46,

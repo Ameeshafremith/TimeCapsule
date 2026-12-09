@@ -21,7 +21,15 @@
       "favicon": "./assets/favicon.png"
     },
     "plugins": [
-      "@react-native-community/datetimepicker"
+      "@react-native-community/datetimepicker",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Allow TimeCapsule to select memory photos.",
+          "cameraPermission": "Allow TimeCapsule to capture memory photos.",
+          "microphonePermission": false
+        }
+      ]
     ]
   }
 }

@@ -1,0 +1,11 @@
+rules_version = '2';
+service firebase.storage {
+ match /b/{bucket}/o {
+  match /users/{uid}/photos/{file} {
+   function owner() { return request.auth != null && request.auth.uid == uid; }
+   allow get: if owner();
+   allow create: if owner() && file.matches('[0-9]{13}-[a-z0-9]{1,12}\\.jpg') && request.resource.size <= 5 * 1024 * 1024 && request.resource.contentType == 'image/jpeg';
+   allow delete: if owner();
+  }
+ }
+}

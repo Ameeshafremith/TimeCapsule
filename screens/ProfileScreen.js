@@ -1,8 +1,8 @@
+import { SafeAreaView } from "react-native-safe-area-context";
 import { auth } from "../services/firebase";
 import { signOut, updateProfile } from "firebase/auth";
 import React, { useState, useCallback } from "react";
 import {
-  SafeAreaView,
   ScrollView,
   View,
   Text,
@@ -24,31 +24,40 @@ export default function ProfileScreen() {
   const AsyncStorage = useAccountStorage();
   const [name, setName] = useState("TimeCapsule User");
   const [editingName, setEditingName] = useState("");
-  const [memoriesCount, setMemoriesCount] = useState(0);
-  const [capsulesCount, setCapsulesCount] = useState(0);
+  const [memoriesCount, setMemoriesCount] = useState(null);
+  const [capsulesCount, setCapsulesCount] = useState(null);
 
   const loadProfileData = async () => {
+    const accountName = auth.currentUser?.displayName || "TimeCapsule User";
+    setName(accountName);
+    setEditingName(accountName);
+    setMemoriesCount(null);
+    setCapsulesCount(null);
     try {
       const storedName = await AsyncStorage.getItem("profileName");
-      const storedMemories = await AsyncStorage.getItem("memories");
-      const storedCapsules = await AsyncStorage.getItem("capsules");
-      const memories = storedMemories ? JSON.parse(storedMemories) : [];
-      const capsules = storedCapsules ? JSON.parse(storedCapsules) : [];
 
-      if (storedName) {
+      if (storedName && !auth.currentUser?.displayName) {
         setName(storedName);
         setEditingName(storedName);
       } else {
         setName(auth.currentUser?.displayName || "TimeCapsule User");
         setEditingName(auth.currentUser?.displayName || "TimeCapsule User");
       }
-      setMemoriesCount(Array.isArray(memories) ? memories.length : 0);
-      setCapsulesCount(Array.isArray(capsules) ? capsules.length : 0);
+    } catch (error) {
+      console.warn("Local profile name unavailable:", error.message);
+    }
+    try {
+      const [memories, capsules] = await Promise.all([
+        AsyncStorage.getItem("memories"),
+        AsyncStorage.getItem("capsules"),
+      ]);
+      setMemoriesCount(JSON.parse(memories).length);
+      setCapsulesCount(JSON.parse(capsules).length);
     } catch (error) {
       console.error("Error loading profile:", error);
       Alert.alert(
         "Loading Error",
-        "Your profile information could not be loaded.",
+        "Your account is signed in, but vault statistics could not be loaded.",
       );
     }
   };
@@ -152,7 +161,7 @@ export default function ProfileScreen() {
                 color={COLORS.violetLight}
               />
             </View>
-            <Text style={styles.statNumber}>{memoriesCount}</Text>
+            <Text style={styles.statNumber}>{memoriesCount ?? "—"}</Text>
             <Text style={styles.statLabel}>Memories saved</Text>
           </GlassCard>
           <GlassCard style={styles.statCard} padding={17}>
@@ -163,7 +172,7 @@ export default function ProfileScreen() {
                 color={COLORS.cyan}
               />
             </View>
-            <Text style={styles.statNumber}>{capsulesCount}</Text>
+            <Text style={styles.statNumber}>{capsulesCount ?? "—"}</Text>
             <Text style={styles.statLabel}>Time capsules</Text>
           </GlassCard>
         </View>
@@ -210,7 +219,7 @@ export default function ProfileScreen() {
             onPress={() =>
               Alert.alert(
                 "Sign out?",
-                "Your saved records will remain on this device.",
+                "Your saved cloud records will remain in your account.",
                 [
                   { text: "Cancel", style: "cancel" },
                   {

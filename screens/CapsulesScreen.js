@@ -1,3 +1,4 @@
+import { SafeAreaView } from "react-native-safe-area-context";
 import React, { useEffect, useRef, useState } from "react";
 import AuroraBackground from "../components/AuroraBackground";
 import GlassCard from "../components/GlassCard";
@@ -7,7 +8,6 @@ import { getCapsuleStatus, parseCapsules } from "../utils/capsuleLifecycle";
 import { parseMemoryRecords } from "../utils/memoryStorage";
 
 import {
-  SafeAreaView,
   ScrollView,
   View,
   Text,
@@ -51,6 +51,7 @@ export default function CapsulesScreen() {
   const scrollRef = useRef(null);
 
   const loadData = async () => {
+    setStorageHealthy(false);
     try {
       const storedCapsules = await AsyncStorage.getItem("capsules");
       const storedMemories = await AsyncStorage.getItem("memories");
@@ -65,7 +66,7 @@ export default function CapsulesScreen() {
       setStorageHealthy(false);
       Alert.alert(
         "Storage Needs Attention",
-        "Capsule data could not be safely validated. Your saved data has not been overwritten. Please close and reopen the app, and do not create, edit, open, or delete capsules until the data issue is resolved.",
+        "Capsules or linked memories could not be loaded or validated. Check your connection and account permissions, then retry. No records were changed.",
       );
     }
   };
@@ -200,10 +201,10 @@ export default function CapsulesScreen() {
     return tomorrow;
   };
 
-  const handleDateChange = (event, selectedDate) => {
+  const handleDateChange = (_event, selectedDate) => {
     setShowDatePicker(false);
 
-    if (event.type === "set" && selectedDate) {
+    if (selectedDate) {
       const date = new Date(selectedDate);
       date.setHours(0, 0, 0, 0);
       setOpeningDate(date);
@@ -527,7 +528,8 @@ export default function CapsulesScreen() {
               mode="date"
               display="default"
               minimumDate={getTomorrowStart()}
-              onChange={handleDateChange}
+              onValueChange={handleDateChange}
+              onDismiss={() => setShowDatePicker(false)}
             />
           )}
 

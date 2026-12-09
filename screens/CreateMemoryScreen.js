@@ -1,3 +1,9 @@
+import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
+import { validImageData } from '../utils/photo';
+import * as ImagePicker from 'expo-image-picker';
+import MemoryPhoto from '../components/MemoryPhoto';
+import {auth} from '../services/firebase';
+import {uploadPhoto,removePhoto} from '../services/mediaService';
 
 import React, { useState, useEffect, useRef } from 'react';
 import {
@@ -41,6 +47,10 @@ export default function CreateMemoryScreen({ navigation, route }) {
   const AsyncStorage = useAccountStorage();
   const memoryToEdit = route.params?.memoryToEdit;
 
+  const [photo,setPhoto]=useState(null);
+  const [draft,setDraft]=useState(null);
+  const [picking,setPicking]=useState(false);
+  const pickLock=useRef(false);
   const [title, setTitle] = useState('');
   const [story, setStory] = useState('');
   const [date, setDate] = useState(null);
@@ -80,6 +90,7 @@ export default function CreateMemoryScreen({ navigation, route }) {
   // Populate form when editing a memory.
   useEffect(() => {
     if (memoryToEdit) {
+      setPhoto(memoryToEdit.photo || null); setDraft(null);
       setTitle(memoryToEdit.title || '');
       setStory(memoryToEdit.story || '');
       setDate(parseDate(memoryToEdit.date));
@@ -99,6 +110,7 @@ export default function CreateMemoryScreen({ navigation, route }) {
   }, [memoryToEdit]);
 
   const resetForm = () => {
+    setPhoto(null); setDraft(null);
     setTitle('');
     setStory('');
     setDate(null);
@@ -107,10 +119,10 @@ export default function CreateMemoryScreen({ navigation, route }) {
     setShowDatePicker(false);
   };
 
-  const handleDateChange = (event, selectedDate) => {
+  const handleDateChange = (_event, selectedDate) => {
     setShowDatePicker(false);
 
-    if (event.type === 'set' && selectedDate && !Number.isNaN(selectedDate.getTime())) {
+    if (selectedDate && !Number.isNaN(selectedDate.getTime())) {
       setDate(selectedDate);
     }
   };
@@ -134,7 +146,29 @@ export default function CreateMemoryScreen({ navigation, route }) {
     navigation.navigate('Memories');
   };
 
+  const pickPhoto = async (camera) => {
+    if (pickLock.current || saveLock.current) return;
+    pickLock.current=true; setPicking(true);
+    try {
+      if(camera && !(await ImagePicker.requestCameraPermissionsAsync()).granted) { Alert.alert('Camera permission required'); return; }
+      const options={mediaTypes:['images'],allowsEditing:true,quality:0.85,base64:false};
+      const result=await (camera?ImagePicker.launchCameraAsync(options):ImagePicker.launchImageLibraryAsync(options));
+      if (!result.canceled && result.assets?.[0]?.uri) {
+        const asset = result.assets[0];
+        for (const [size, quality] of [[1200,0.7],[900,0.6],[640,0.45],[400,0.35]]) {
+          const context = ImageManipulator.manipulate(asset.uri);
+          if (Math.max(asset.width, asset.height) > size) context.resize(asset.width >= asset.height ? {width:size} : {height:size});
+          const image = await context.renderAsync();
+          const compressed = await image.saveAsync({format:SaveFormat.JPEG,compress:quality,base64:true});
+          if (validImageData(compressed.base64)) { setDraft(compressed); return; }
+        }
+        throw new Error('Could not compress this photo. Choose another image.');
+      }
+    } catch(e) { Alert.alert('Photo selection failed',e.message); }
+    finally {pickLock.current=false;setPicking(false);}
+  };
   const handleSave = async () => {
+    if(pickLock.current) return;
     Keyboard.dismiss();
 
     const finalCategory =
@@ -173,6 +207,7 @@ export default function CreateMemoryScreen({ navigation, route }) {
     saveLock.current = true;
     setSaving(true);
 
+    const uid=auth?.currentUser?.uid;
     try {
       const existingMemories = await AsyncStorage.getItem('memories');
       const memories = parseMemoryRecords(existingMemories);
@@ -190,9 +225,13 @@ export default function CreateMemoryScreen({ navigation, route }) {
           return;
         }
 
+        const oldPhoto=memories[memoryIndex].photo;
+        if ((oldPhoto?.id || null) !== (memoryToEdit.photo?.id || null)) throw new Error('Photo changed on another device. Reopen this memory.');
+        const nextPhoto=draft?await uploadPhoto(uid,draft.base64):photo;
         // Update the existing record without changing its ID.
         memories[memoryIndex] = {
           ...memories[memoryIndex],
+          photo: nextPhoto,
           title: title.trim(),
           story: story.trim(),
           date: formatDate(date),
@@ -204,6 +243,7 @@ export default function CreateMemoryScreen({ navigation, route }) {
           JSON.stringify(memories)
         );
 
+        if(oldPhoto && oldPhoto.id!==nextPhoto?.id) { try {await removePhoto(uid,oldPhoto);} catch(e){console.warn('Photo cleanup pending',e.code);Alert.alert('Photo cleanup pending','The memory was saved, but the old cloud photo could not be removed.');} }
         resetForm();
 
         navigation.setParams({
@@ -223,7 +263,9 @@ export default function CreateMemoryScreen({ navigation, route }) {
           newId = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
         }
 
+        const nextPhoto=draft?await uploadPhoto(uid,draft.base64):photo;
         const newMemory = {
+          photo: nextPhoto,
           id: newId,
           title: title.trim(),
           story: story.trim(),
@@ -251,7 +293,7 @@ export default function CreateMemoryScreen({ navigation, route }) {
 
       Alert.alert(
         'Error',
-        'Could not save your memory. Please try again.'
+        error.message || 'Could not save your memory. Please try again.'
       );
     } finally {
       saveLock.current = false;
@@ -422,7 +464,8 @@ export default function CreateMemoryScreen({ navigation, route }) {
             mode="date"
             display="default"
             maximumDate={new Date()}
-            onChange={handleDateChange}
+            onValueChange={handleDateChange}
+            onDismiss={() => setShowDatePicker(false)}
           />
         )}
 
@@ -505,6 +548,15 @@ export default function CreateMemoryScreen({ navigation, route }) {
 
       </GlassCard>
 
+      <GlassCard padding={17} style={{marginTop:16}}>
+        <Text style={styles.label}>Photo attachment (optional)</Text>
+        <Text style={styles.helperText}>One compressed photo, up to 450 KB.</Text>
+        <MemoryPhoto photo={photo} uri={draft?.uri}/>
+        <GradientButton title="Choose from gallery" icon="images-outline" variant="ghost" disabled={saving||picking} onPress={()=>pickPhoto(false)}/>
+        <GradientButton style={{marginTop:10}} title="Take photo" icon="camera-outline" variant="ghost" disabled={saving||picking} onPress={()=>pickPhoto(true)}/>
+        {(photo||draft)&&<GradientButton style={{marginTop:10}} title="Remove photo" variant="ghost" disabled={saving||picking} onPress={()=>{setPhoto(null);setDraft(null);}}/>}
+        {saving&&draft&&<Text style={styles.helperText}>Uploading photo and saving memory…</Text>}
+      </GlassCard>
       {/* Save section */}
       <View style={styles.saveSection}>
         <View style={styles.saveNote}>
@@ -515,7 +567,7 @@ export default function CreateMemoryScreen({ navigation, route }) {
           />
 
           <Text style={styles.saveNoteText}>
-            Your memories are safely stored on your device.
+            Your memories are saved to your account.
           </Text>
         </View>
 
@@ -527,7 +579,7 @@ export default function CreateMemoryScreen({ navigation, route }) {
           }
           icon={saving ? undefined : 'checkmark-circle-outline'}
           onPress={handleSave}
-          disabled={saving}
+          disabled={saving||picking}
           style={styles.saveButton}
         />
 
@@ -537,7 +589,7 @@ export default function CreateMemoryScreen({ navigation, route }) {
             icon="close-circle-outline"
             variant="ghost"
             onPress={handleCancelEdit}
-            disabled={saving}
+            disabled={saving||picking}
             style={styles.cancelButton}
           />
         )}

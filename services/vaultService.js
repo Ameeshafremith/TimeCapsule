@@ -35,7 +35,19 @@ const validate = (name, raw) => {
     : rows;
 };
 const revision = (snap) => (snap.exists() ? snap.data().revision : 0);
+const initializing = new Map();
 export async function initializeVault(uid) {
+  check(uid);
+  if (!initializing.has(uid)) {
+    const pending = initializeOnce(uid).finally(() => {
+      if (initializing.get(uid) === pending) initializing.delete(uid);
+    });
+    initializing.set(uid, pending);
+  }
+  await initializing.get(uid);
+  check(uid);
+}
+async function initializeOnce(uid) {
   check(uid);
   const marker = meta(uid, "migration");
   if ((await getDocFromServer(marker)).exists()) return;
@@ -49,36 +61,44 @@ export async function initializeVault(uid) {
       "Too many local records for automatic migration. Local data retained.",
     );
   const user = auth.currentUser;
-  await runTransaction(db, async (tx) => {
-    check(uid);
-    const done = await tx.get(marker);
-    const profile = await tx.get(root(uid));
-    const metas = await Promise.all(
-      names.map((name) => tx.get(meta(uid, name))),
-    );
-    if (done.exists()) return;
-    if (metas.some((s) => s.exists()))
-      throw new Error("Existing cloud data requires manual migration.");
-    const existing = await Promise.all(
-      names.flatMap((name, i) =>
-        lists[i].map((r) => tx.get(record(uid, name, r.id))),
-      ),
-    );
-    if (existing.some((s) => s.exists()))
-      throw new Error("Cloud record conflict; local data retained.");
-    check(uid);
-    if (!profile.exists())
-      tx.set(root(uid), {
-        displayName: user.displayName || "",
-        email: user.email || "",
-        createdAt: serverTimestamp(),
+  try {
+    await runTransaction(db, async (tx) => {
+      check(uid);
+      const done = await tx.get(marker);
+      const profile = await tx.get(root(uid));
+      const metas = await Promise.all(
+        names.map((name) => tx.get(meta(uid, name))),
+      );
+      if (done.exists()) return;
+      if (metas.some((s) => s.exists()))
+        throw new Error("Existing cloud data requires manual migration.");
+      const existing = await Promise.all(
+        names.flatMap((name, i) =>
+          lists[i].map((r) => tx.get(record(uid, name, r.id))),
+        ),
+      );
+      if (existing.some((s) => s.exists()))
+        throw new Error("Cloud record conflict; local data retained.");
+      check(uid);
+      if (!profile.exists())
+        tx.set(root(uid), {
+          displayName: user.displayName || "",
+          email: user.email || "",
+          createdAt: serverTimestamp(),
+        });
+      names.forEach((name, i) => {
+        lists[i].forEach((r) => tx.set(record(uid, name, r.id), r));
+        tx.set(meta(uid, name), { revision: 1 });
       });
-    names.forEach((name, i) => {
-      lists[i].forEach((r) => tx.set(record(uid, name, r.id), r));
-      tx.set(meta(uid, name), { revision: 1 });
+      tx.set(marker, { completedAt: serverTimestamp() });
     });
-    tx.set(marker, { completedAt: serverTimestamp() });
-  });
+  } catch (error) {
+    // Another device may have completed the atomic migration first.
+    if (error.code !== "already-exists" && error.code !== "aborted")
+      throw error;
+    check(uid);
+    if (!(await getDocFromServer(marker)).exists()) throw error;
+  }
 }
 export async function readList(uid, name) {
   check(uid);

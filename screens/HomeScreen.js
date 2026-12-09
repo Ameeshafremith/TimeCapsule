@@ -66,9 +66,7 @@ export default function HomeScreen({ navigation }) {
       setMemories(Array.isArray(pm) ? pm : []);
       setCapsules(Array.isArray(pc) ? pc : []);
     } catch (error) {
-      console.error('Dashboard error code:', error.code);
-      console.error('Dashboard error message:', error.message);
-      console.error('Full dashboard error:', error);
+      console.error("Error loading dashboard:", error);
     }
   };
 
@@ -130,6 +128,36 @@ export default function HomeScreen({ navigation }) {
       </GlassCard>
 
       {/* Overview */}
+      <Pressable
+        accessibilityRole="button"
+        onPress={() => navigation.navigate("Timeline")}
+        style={{ marginTop: 15, marginBottom: 18 }}
+      >
+        <GlassCard padding={18}>
+          <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
+            <Ionicons
+              name="time-outline"
+              size={28}
+              color={COLORS.violetLight}
+            />
+            <View style={{ flex: 1 }}>
+              <Text
+                style={{ color: COLORS.text, fontSize: 18, fontWeight: "700" }}
+              >
+                Memory Timeline
+              </Text>
+              <Text style={{ color: COLORS.muted, marginTop: 4 }}>
+                Explore your journey by date
+              </Text>
+            </View>
+            <Ionicons
+              name="chevron-forward"
+              size={20}
+              color={COLORS.violetLight}
+            />
+          </View>
+        </GlassCard>
+      </Pressable>
       <SectionHeader title="Your Overview" subtitle="A look at your journey" />
       <View style={styles.statsGrid}>
         <StatCard
@@ -403,7 +431,9 @@ const styles = StyleSheet.create({
     marginTop: 8,
   },
 
-  memoryCard: { marginBottom: 12 },
+  memoryCard: { 
+    marginBottom: 12 
+  },
   memoryTop: {
     flexDirection: "row",
     justifyContent: "space-between",

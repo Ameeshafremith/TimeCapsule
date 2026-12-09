@@ -8,6 +8,7 @@ import { auth } from "../services/firebase";
 import { COLORS } from "../constants/theme";
 import WelcomeScreen from "../screens/WelcomeScreen";
 import AuthScreen from "../screens/AuthScreen";
+import TimelineScreen from "../screens/TimelineScreen";
 import MainTabNavigator from "./MainTabNavigator";
 const Stack = createNativeStackNavigator();
 export default function AppNavigator() {
@@ -56,6 +57,7 @@ export default function AppNavigator() {
         {user ? (
           <Stack.Group navigationKey={user.uid}>
             <Stack.Screen name="MainTabs" component={MainTabNavigator} />
+            <Stack.Screen name="Timeline" component={TimelineScreen} />
           </Stack.Group>
         ) : (
           <Stack.Group navigationKey="guest">

@@ -1,3 +1,4 @@
+import {validPhoto} from './photo';
 // Shared validation helpers for the existing AsyncStorage data structure.
 // These functions validate without silently deleting or rewriting bad records.
 export const isValidMemoryDate = (value) => {
@@ -34,6 +35,7 @@ export const parseMemoryRecords = (raw) => {
     if (seen.has(memory.id))
       throw new Error("Duplicate memory IDs were found.");
     seen.add(memory.id);
+    if(memory.photo != null && !validPhoto(memory.photo)) throw new Error("Invalid memory photo reference.");
     if (
       typeof memory.title !== "string" ||
       !memory.title.trim() ||

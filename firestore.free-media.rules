@@ -1,0 +1,16 @@
+rules_version = '2';
+service cloud.firestore {
+ match /databases/{database}/documents {
+  function isOwner(uid) { return request.auth != null && request.auth.uid == uid; }
+  match /users/{uid} {
+   allow read, create, update: if isOwner(uid);
+   match /memories/{id} { allow read, create, update, delete: if isOwner(uid); }
+   match /capsules/{id} { allow read, create, update, delete: if isOwner(uid); }
+   match /vaultMeta/{id} { allow read, create, update: if isOwner(uid) && id in ['memories','capsules','migration']; }
+   match /photos/{id} {
+    allow get, delete: if isOwner(uid);
+    allow create: if isOwner(uid) && id.matches('[0-9]{13}-[a-z0-9]{1,12}') && request.resource.data.keys().hasOnly(['base64','contentType']) && request.resource.data.contentType == 'image/jpeg' && request.resource.data.base64 is string && request.resource.data.base64.size() <= 614400 && request.resource.data.base64.size() > 0;
+   }
+  }
+ }
+}

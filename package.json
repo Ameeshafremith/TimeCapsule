@@ -13,6 +13,8 @@
     "@reduxjs/toolkit": "^2.16.0",
     "expo": "~58.1.1",
     "expo-blur": "~58.0.6",
+    "expo-image-manipulator": "~58.0.16",
+    "expo-image-picker": "~58.0.10",
     "expo-linear-gradient": "~58.0.4",
     "expo-status-bar": "~58.0.5",
     "firebase": "^13.4.0",

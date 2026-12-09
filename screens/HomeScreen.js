@@ -8,6 +8,7 @@ import ParallaxScrollView from '../components/ParallaxScrollView';
 import GlassCard from '../components/GlassCard';
 import GradientButton from '../components/GradientButton';
 import { COLORS, GRADIENTS, FONTS } from '../constants/theme';
+import { getCapsuleStatus, parseCapsules } from '../utils/capsuleLifecycle';
 import { LinearGradient } from 'expo-linear-gradient';
 
 const formatDate = (value) => {
@@ -49,13 +50,15 @@ function SectionHeader({ title, subtitle, action, onAction }) {
 export default function HomeScreen({ navigation }) {
     const [memories, setMemories] = useState([]);
     const [capsules, setCapsules] = useState([]);
+    const [now, setNow] = useState(Date.now());
+    React.useEffect(() => { const timer = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(timer); }, []);
 
     const loadData = async () => {
         try {
             const m = await AsyncStorage.getItem('memories');
             const c = await AsyncStorage.getItem('capsules');
             const pm = m ? JSON.parse(m) : [];
-            const pc = c ? JSON.parse(c) : [];
+            const pc = parseCapsules(c);
             setMemories(Array.isArray(pm) ? pm : []);
             setCapsules(Array.isArray(pc) ? pc : []);
         } catch (error) {
@@ -65,9 +68,9 @@ export default function HomeScreen({ navigation }) {
 
     useFocusEffect(useCallback(() => { loadData(); }, []));
 
-    const now = Date.now();
-    const locked = capsules.filter((c) => new Date(c.openingDate).getTime() > now);
-    const ready = capsules.length - locked.length;
+    const locked = capsules.filter((c) => getCapsuleStatus(c, now) === 'locked');
+    const ready = capsules.filter(c => getCapsuleStatus(c, now) === 'available').length;
+    const opened = capsules.filter(c => getCapsuleStatus(c, now) === 'opened').length;
     const next = [...locked]
         .filter((c) => !Number.isNaN(new Date(c.openingDate).getTime()))
         .sort((a, b) => new Date(a.openingDate) - new Date(b.openingDate))[0];
@@ -114,6 +117,7 @@ export default function HomeScreen({ navigation }) {
                 <StatCard icon="cube" value={capsules.length} label="Capsules" color={COLORS.violetLight} />
                 <StatCard icon="lock-closed" value={locked.length} label="Locked" color={COLORS.cyan} />
                 <StatCard icon="gift" value={ready} label="Ready to open" color={COLORS.ready} />
+                <StatCard icon="lock-open" value={opened} label="Opened" color={COLORS.success} />
             </View>
 
             {/* Next capsule */}

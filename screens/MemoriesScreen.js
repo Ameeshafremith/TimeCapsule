@@ -1,5 +1,5 @@
 
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, useRef } from 'react';
 import {
   View,
   Text,
@@ -25,24 +25,27 @@ import {
 } from '../constants/theme';
 
 import { LinearGradient } from 'expo-linear-gradient';
+import { parseMemoryRecords, parseCapsuleRecordsForMemoryLinking } from '../utils/memoryStorage';
 
 export default function MemoriesScreen({ navigation }) {
   const [memories, setMemories] = useState([]);
+  const [storageHealthy, setStorageHealthy] = useState(true);
+  const operationLock = useRef(false);
 
-  // Load memories from AsyncStorage.
+  // Validate before displaying records. Invalid storage is left untouched.
   const loadMemories = async () => {
     try {
       const storedMemories = await AsyncStorage.getItem('memories');
-
-      if (storedMemories) {
-        const parsedMemories = JSON.parse(storedMemories);
-        setMemories(Array.isArray(parsedMemories) ? parsedMemories : []);
-      } else {
-        setMemories([]);
-      }
+      const parsedMemories = parseMemoryRecords(storedMemories);
+      setMemories(parsedMemories);
+      setStorageHealthy(true);
     } catch (error) {
       console.error('Error loading memories:', error);
-      Alert.alert('Error', 'Could not load your memories.');
+      setStorageHealthy(false);
+      Alert.alert(
+        'Memory Storage Needs Attention',
+        'Your saved memory data contains invalid or duplicate records. Nothing has been changed. Please avoid editing or deleting memories until the data issue is resolved.'
+      );
     }
   };
 
@@ -59,42 +62,38 @@ export default function MemoriesScreen({ navigation }) {
     });
   };
 
-  // Delete memory and remove its ID from linked capsules.
+  // Delete the memory and its capsule references together, only after both
+  // stored lists have passed validation. This prevents orphaned references.
   const deleteMemory = (id) => {
+    if (!storageHealthy || operationLock.current) return;
     Alert.alert(
       'Delete Memory',
-      'Are you sure you want to delete this memory? This memory will also be removed from any linked time capsules.',
+      'Are you sure you want to delete this memory? It will also be unlinked from any time capsules.',
       [
-        {
-          text: 'Cancel',
-          style: 'cancel',
-        },
+        { text: 'Cancel', style: 'cancel' },
         {
           text: 'Delete',
           style: 'destructive',
           onPress: async () => {
+            if (operationLock.current) return;
+            operationLock.current = true;
             try {
-              const storedMemories = await AsyncStorage.getItem('memories');
-              const storedCapsules = await AsyncStorage.getItem('capsules');
+              const [storedMemories, storedCapsules] = await Promise.all([
+                AsyncStorage.getItem('memories'),
+                AsyncStorage.getItem('capsules'),
+              ]);
+              const currentMemories = parseMemoryRecords(storedMemories);
+              const currentCapsules = parseCapsuleRecordsForMemoryLinking(storedCapsules);
 
-              const currentMemories = storedMemories
-                ? JSON.parse(storedMemories)
-                : [];
+              if (!currentMemories.some((memory) => memory.id === id)) {
+                throw new Error('The selected memory no longer exists.');
+              }
 
-              const currentCapsules = storedCapsules
-                ? JSON.parse(storedCapsules)
-                : [];
-
-              const updatedMemories = currentMemories.filter(
-                (memory) => memory.id !== id
-              );
-
+              const updatedMemories = currentMemories.filter((memory) => memory.id !== id);
               const updatedCapsules = currentCapsules.map((capsule) => ({
                 ...capsule,
                 memoryIds: Array.isArray(capsule.memoryIds)
-                  ? capsule.memoryIds.filter(
-                      (memoryId) => memoryId !== id
-                    )
+                  ? [...new Set(capsule.memoryIds.filter((memoryId) => memoryId !== id))]
                   : [],
               }));
 
@@ -102,20 +101,17 @@ export default function MemoriesScreen({ navigation }) {
                 ['memories', JSON.stringify(updatedMemories)],
                 ['capsules', JSON.stringify(updatedCapsules)],
               ]);
-
               setMemories(updatedMemories);
-
-              Alert.alert(
-                'Memory Deleted',
-                'The memory was deleted and removed from its linked capsules.'
-              );
+              Alert.alert('Memory Deleted', 'The memory and its capsule links were safely updated.');
             } catch (error) {
               console.error('Error deleting memory:', error);
-
+              setStorageHealthy(false);
               Alert.alert(
-                'Error',
-                'Could not delete this memory. Please try again.'
+                'Could Not Delete Memory',
+                'The saved data could not be safely validated or updated. No further changes will be allowed from this screen.'
               );
+            } finally {
+              operationLock.current = false;
             }
           },
         },
@@ -146,7 +142,7 @@ export default function MemoriesScreen({ navigation }) {
 
         <View style={styles.actions}>
           <Pressable
-            onPress={() => editMemory(memory)}
+            onPress={() => storageHealthy && !operationLock.current && editMemory(memory)}
             style={styles.editButton}
             accessibilityRole="button"
             accessibilityLabel={`Edit ${memory.title}`}
@@ -161,6 +157,7 @@ export default function MemoriesScreen({ navigation }) {
 
           <Pressable
             onPress={() => deleteMemory(memory.id)}
+            disabled={!storageHealthy || operationLock.current}
             style={styles.deleteButton}
             accessibilityRole="button"
             accessibilityLabel={`Delete ${memory.title}`}
@@ -293,7 +290,13 @@ export default function MemoriesScreen({ navigation }) {
       </View>
 
       {/* Memory list */}
-      {memories.length === 0 ? (
+      {!storageHealthy ? (
+        <GlassCard style={styles.emptyCard} padding={24}>
+          <Ionicons name="shield-alert-outline" size={38} color={COLORS.danger} />
+          <Text style={styles.emptyTitle}>Your memories are protected</Text>
+          <Text style={styles.emptyText}>The saved data needs attention. This screen has blocked changes to prevent accidental data loss.</Text>
+        </GlassCard>
+      ) : memories.length === 0 ? (
         <GlassCard style={styles.emptyCard} padding={26}>
           <LinearGradient
             colors={GRADIENTS.actionSoft}

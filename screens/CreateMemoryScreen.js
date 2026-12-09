@@ -1,5 +1,5 @@
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   View,
   Text,
@@ -26,6 +26,7 @@ import {
 } from '../constants/theme';
 
 import { LinearGradient } from 'expo-linear-gradient';
+import { parseMemoryRecords, isValidMemoryDate } from '../utils/memoryStorage';
 
 const CATEGORIES = [
   { name: 'Family', icon: 'people-outline' },
@@ -47,12 +48,13 @@ export default function CreateMemoryScreen({ navigation, route }) {
 
   const [showDatePicker, setShowDatePicker] = useState(false);
   const [saving, setSaving] = useState(false);
+  const saveLock = useRef(false);
 
   const isEditing = Boolean(memoryToEdit);
 
   // Convert DD/MM/YYYY into a JavaScript Date.
   const parseDate = (dateString) => {
-    if (!dateString) return new Date();
+    if (!isValidMemoryDate(dateString)) return null;
 
     const parts = dateString.split('/');
 
@@ -107,7 +109,7 @@ export default function CreateMemoryScreen({ navigation, route }) {
   const handleDateChange = (event, selectedDate) => {
     setShowDatePicker(false);
 
-    if (event.type === 'set' && selectedDate) {
+    if (event.type === 'set' && selectedDate && !Number.isNaN(selectedDate.getTime())) {
       setDate(selectedDate);
     }
   };
@@ -153,20 +155,26 @@ export default function CreateMemoryScreen({ navigation, route }) {
       return;
     }
 
-    if (saving) return;
+    if (!(date instanceof Date) || Number.isNaN(date.getTime())) {
+      Alert.alert('Invalid Date', 'Please choose a valid date for this memory.');
+      return;
+    }
 
+    const selectedDate = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+    const today = new Date();
+    today.setHours(23, 59, 59, 999);
+    if (selectedDate > today) {
+      Alert.alert('Invalid Date', 'A memory date cannot be in the future.');
+      return;
+    }
+
+    if (saveLock.current) return;
+    saveLock.current = true;
     setSaving(true);
 
     try {
       const existingMemories = await AsyncStorage.getItem('memories');
-
-      const memories = existingMemories
-        ? JSON.parse(existingMemories)
-        : [];
-
-      if (!Array.isArray(memories)) {
-        throw new Error('Invalid memories storage format.');
-      }
+      const memories = parseMemoryRecords(existingMemories);
 
       if (isEditing) {
         const memoryIndex = memories.findIndex(
@@ -209,8 +217,13 @@ export default function CreateMemoryScreen({ navigation, route }) {
         );
       } else {
         // Create a new memory.
+        let newId = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+        while (memories.some((memory) => memory.id === newId)) {
+          newId = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+        }
+
         const newMemory = {
-          id: Date.now().toString(),
+          id: newId,
           title: title.trim(),
           story: story.trim(),
           date: formatDate(date),
@@ -240,6 +253,7 @@ export default function CreateMemoryScreen({ navigation, route }) {
         'Could not save your memory. Please try again.'
       );
     } finally {
+      saveLock.current = false;
       setSaving(false);
     }
   };

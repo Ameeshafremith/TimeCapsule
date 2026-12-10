@@ -16,6 +16,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { useAccountStorage } from "../utils/accountStorage";
 import { useFocusEffect } from "@react-navigation/native";
 import AuroraBackground from "../components/AuroraBackground";
+import ReminderSettings from "../components/ReminderSettings";
 import GlassCard from "../components/GlassCard";
 import GradientButton from "../components/GradientButton";
 import { COLORS, GRADIENTS } from "../constants/theme";
@@ -207,6 +208,7 @@ export default function ProfileScreen() {
           <InfoRow label="Platform" value="Expo React Native" />
         </GlassCard>
 
+        <ReminderSettings />
         <GlassCard style={{ marginTop: 24 }}>
           <Text style={styles.label}>SIGNED IN AS</Text>
           <Text style={{ color: COLORS.text, marginBottom: 16 }}>

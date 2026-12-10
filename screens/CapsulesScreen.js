@@ -201,10 +201,11 @@ export default function CapsulesScreen() {
     return tomorrow;
   };
 
-  const handleDateChange = (_event, selectedDate) => {
+  const handleDateChange = (event, selectedDate) => {
     setShowDatePicker(false);
 
-    if (selectedDate) {
+    if (event?.type === "dismissed") return;
+    if (selectedDate instanceof Date && !Number.isNaN(selectedDate.getTime())) {
       const date = new Date(selectedDate);
       date.setHours(0, 0, 0, 0);
       setOpeningDate(date);
@@ -528,8 +529,7 @@ export default function CapsulesScreen() {
               mode="date"
               display="default"
               minimumDate={getTomorrowStart()}
-              onValueChange={handleDateChange}
-              onDismiss={() => setShowDatePicker(false)}
+              onChange={handleDateChange}
             />
           )}
 

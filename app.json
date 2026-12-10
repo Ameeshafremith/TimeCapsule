@@ -29,7 +29,10 @@
           "cameraPermission": "Allow TimeCapsule to capture memory photos.",
           "microphonePermission": false
         }
-      ]
+      ],
+      "expo-notifications",
+      "expo-status-bar",
+      "expo-font"
     ]
   }
 }

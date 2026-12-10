@@ -39,12 +39,12 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.surface,
   },
 
-  highlight: {
-    position: "absolute",
-    top: 0,
-    left: 18,
-    right: 18,
-    height: 1,
-    backgroundColor: COLORS.surfaceHighlight,
-  },
+  // highlight: {
+  //   position: "absolute",
+  //   top: 0,
+  //   left: 18,
+  //   right: 18,
+  //   height: 1,
+  //   backgroundColor: COLORS.surfaceHighlight,
+  // },
 });

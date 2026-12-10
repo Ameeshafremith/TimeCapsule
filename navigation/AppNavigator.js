@@ -9,6 +9,7 @@ import { COLORS } from "../constants/theme";
 import WelcomeScreen from "../screens/WelcomeScreen";
 import AuthScreen from "../screens/AuthScreen";
 import TimelineScreen from "../screens/TimelineScreen";
+import ReminderSync from "../components/ReminderSync";
 import MainTabNavigator from "./MainTabNavigator";
 const Stack = createNativeStackNavigator();
 export default function AppNavigator() {
@@ -53,6 +54,7 @@ export default function AppNavigator() {
     );
   return (
     <NavigationContainer>
+      <ReminderSync uid={user?.uid || null} />
       <Stack.Navigator screenOptions={{ headerShown: false }}>
         {user ? (
           <Stack.Group navigationKey={user.uid}>

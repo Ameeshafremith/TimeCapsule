@@ -3,7 +3,7 @@ import React, { useEffect, useRef, useState } from "react";
 import AuroraBackground from "../components/AuroraBackground";
 import GlassCard from "../components/GlassCard";
 import GradientButton from "../components/GradientButton";
-import { COLORS } from "../constants/theme";
+import { COLORS,FONTS } from "../constants/theme";
 import { getCapsuleStatus, parseCapsules } from "../utils/capsuleLifecycle";
 import { parseMemoryRecords } from "../utils/memoryStorage";
 
@@ -22,7 +22,6 @@ import {
   AccessibilityInfo,
 } from "react-native";
 
-import DateTimePicker from "@react-native-community/datetimepicker";
 import { useAccountStorage } from "../utils/accountStorage";
 import { useFocusEffect } from "@react-navigation/native";
 
@@ -34,6 +33,8 @@ export default function CapsulesScreen() {
   const [message, setMessage] = useState("");
   const [openingDate, setOpeningDate] = useState(null);
   const [showDatePicker, setShowDatePicker] = useState(false);
+  const [draftDate, setDraftDate] = useState(null);
+  const [calendarMonth, setCalendarMonth] = useState(null);
   const [capsules, setCapsules] = useState([]);
   const [memories, setMemories] = useState([]);
   const [selectedMemoryIds, setSelectedMemoryIds] = useState([]);
@@ -150,12 +151,14 @@ export default function CapsulesScreen() {
 
   // Keep capsule countdowns and lock states updated automatically.
   useEffect(() => {
+    if (showDatePicker) return;
+    setCurrentTime(new Date());
     const timer = setInterval(() => {
       setCurrentTime(new Date());
     }, 1000);
 
     return () => clearInterval(timer);
-  }, []);
+  }, [showDatePicker]);
 
   const getCapsuleCountdown = (openingDate) => {
     const difference = new Date(openingDate).getTime() - currentTime.getTime();
@@ -201,16 +204,48 @@ export default function CapsulesScreen() {
     return tomorrow;
   };
 
-  const handleDateChange = (event, selectedDate) => {
-    setShowDatePicker(false);
-
-    if (event?.type === "dismissed") return;
-    if (selectedDate instanceof Date && !Number.isNaN(selectedDate.getTime())) {
-      const date = new Date(selectedDate);
-      date.setHours(0, 0, 0, 0);
-      setOpeningDate(date);
+  const applyOpeningDate = (selectedDate) => {
+    if (!(selectedDate instanceof Date) || Number.isNaN(selectedDate.getTime()))
+      return;
+    const date = new Date(selectedDate);
+    date.setHours(0, 0, 0, 0);
+    if (date.getTime() < getTomorrowStart().getTime()) {
+      Alert.alert("Invalid Date", "Please choose tomorrow or a later date.");
+      return;
     }
+    setOpeningDate(date);
   };
+
+  const openDatePicker = () => {
+    const minimum = getTomorrowStart();
+    const initial =
+      openingDate && openingDate >= minimum ? new Date(openingDate) : minimum;
+    setDraftDate(initial);
+    setCalendarMonth(new Date(initial.getFullYear(), initial.getMonth(), 1));
+    setShowDatePicker(true);
+  };
+
+  const shiftCalendar = (months) => {
+    setCalendarMonth(
+      (previous) =>
+        new Date(previous.getFullYear(), previous.getMonth() + months, 1),
+    );
+  };
+
+  const calendarDays = calendarMonth
+    ? Array.from({ length: 42 }, (_, index) => {
+        const first = new Date(
+          calendarMonth.getFullYear(),
+          calendarMonth.getMonth(),
+          1,
+        );
+        return new Date(
+          first.getFullYear(),
+          first.getMonth(),
+          index - first.getDay() + 1,
+        );
+      })
+    : [];
 
   const toggleMemorySelection = (memoryId) => {
     setSelectedMemoryIds((previousIds) => {
@@ -470,7 +505,7 @@ export default function CapsulesScreen() {
         contentContainerStyle={{ paddingBottom: 120 }}
       >
         <Text style={styles.eyebrow}>YOUR FUTURE, SEALED</Text>
-        <Text style={styles.heading}>Time Capsules ✨</Text>
+        <Text style={styles.heading}>Time Capsules </Text>
 
         <Text style={styles.subtitle}>
           Send a message and memories to your future self.
@@ -512,10 +547,7 @@ export default function CapsulesScreen() {
 
           <Text style={styles.label}>Opening Date</Text>
 
-          <Pressable
-            style={styles.input}
-            onPress={() => setShowDatePicker(true)}
-          >
+          <Pressable style={styles.input} onPress={openDatePicker}>
             <Text
               style={openingDate ? styles.dateText : styles.placeholderText}
             >
@@ -523,15 +555,165 @@ export default function CapsulesScreen() {
             </Text>
           </Pressable>
 
-          {showDatePicker && (
-            <DateTimePicker
-              value={openingDate || getTomorrowStart()}
-              mode="date"
-              display="default"
-              minimumDate={getTomorrowStart()}
-              onChange={handleDateChange}
-            />
-          )}
+          <Modal
+            visible={showDatePicker}
+            transparent
+            animationType="fade"
+            onRequestClose={() => setShowDatePicker(false)}
+          >
+            <View
+              style={{
+                flex: 1,
+                justifyContent: "center",
+                padding: 18,
+                backgroundColor: "rgba(0,0,0,0.75)",
+              }}
+            >
+              <View
+                style={{
+                  backgroundColor: "rgb(15, 13, 31)",
+                  borderRadius: 20,
+                  padding: 16,
+                  borderWidth: 1,
+                  borderColor: "#51486d",
+                }}
+              >
+                <Text style={[styles.formHeading, { textAlign: "center" }]}>
+                  Choose opening date
+                </Text>
+                {calendarMonth && (
+                  <>
+                    <View
+                      style={{
+                        flexDirection: "row",
+                        justifyContent: "space-between",
+                        alignItems: "center",
+                        marginVertical: 12,
+                      }}
+                    >
+                      {[-12, -1].map((n) => (
+                        <Pressable
+                          key={n}
+                          accessibilityRole="button"
+                          accessibilityLabel={
+                            n === -12 ? "Previous year" : "Previous month"
+                          }
+                          onPress={() => shiftCalendar(n)}
+                          style={{ padding: 8 }}
+                        >
+                          <Text style={styles.dateText}>
+                            {n === -12 ? "«" : "‹"}
+                          </Text>
+                        </Pressable>
+                      ))}
+                      <Text style={styles.dateText}>
+                        {calendarMonth.toLocaleDateString("en-US", {
+                          month: "long",
+                          year: "numeric",
+                        })}
+                      </Text>
+                      {[1, 12].map((n) => (
+                        <Pressable
+                          key={n}
+                          accessibilityRole="button"
+                          accessibilityLabel={
+                            n === 12 ? "Next year" : "Next month"
+                          }
+                          onPress={() => shiftCalendar(n)}
+                          style={{ padding: 8 }}
+                        >
+                          <Text style={styles.dateText}>
+                            {n === 12 ? "»" : "›"}
+                          </Text>
+                        </Pressable>
+                      ))}
+                    </View>
+                    <View style={{ flexDirection: "row", flexWrap: "wrap" }}>
+                      {["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"].map((day) => (
+                        <Text
+                          key={day}
+                          style={{
+                            width: "14.2857%",
+                            textAlign: "center",
+                            color: "#B9A8FF",
+                            paddingVertical: 6,
+                          }}
+                        >
+                          {day}
+                        </Text>
+                      ))}
+                      {calendarDays.map((day) => {
+                        const inMonth =
+                          day.getMonth() === calendarMonth.getMonth();
+                        const disabled = !inMonth || day < getTomorrowStart();
+                        const selected =
+                          inMonth &&
+                          draftDate &&
+                          day.getTime() === draftDate.getTime();
+                        return (
+                          <Pressable
+                            key={day.toISOString()}
+                            disabled={disabled}
+                            accessibilityRole="button"
+                            accessibilityLabel={formatDate(day)}
+                            accessibilityState={{
+                              disabled,
+                              selected: Boolean(selected),
+                            }}
+                            onPress={() => setDraftDate(day)}
+                            style={{
+                              width: "14.2857%",
+                              minHeight: 42,
+                              justifyContent: "center",
+                              alignItems: "center",
+                              borderRadius: 10,
+                              backgroundColor: selected
+                                ? "#9274fd"
+                                : "transparent",
+                            }}
+                          >
+                            <Text
+                              style={{
+                                color: disabled ? "#686482" : "#FFFFFF",
+                                fontWeight: selected ? "bold" : "normal",
+                              }}
+                            >
+                              {inMonth ? day.getDate() : ""}
+                            </Text>
+                          </Pressable>
+                        );
+                      })}
+                    </View>
+                    <Text
+                      style={[
+                        styles.dateText,
+                        { textAlign: "center", marginVertical: 12 },
+                      ]}
+                    >
+                      {draftDate ? formatDate(draftDate) : "Choose a date"}
+                    </Text>
+                    <GradientButton
+                      title="Confirm Date"
+                      disabled={!draftDate || draftDate < getTomorrowStart()}
+                      onPress={() => {
+                        applyOpeningDate(draftDate);
+                        setShowDatePicker(false);
+                      }}
+                    />
+                    <Pressable
+                      accessibilityRole="button"
+                      onPress={() => setShowDatePicker(false)}
+                      style={{ padding: 14 }}
+                    >
+                      <Text style={{ color: "#B9A8FF", textAlign: "center" }}>
+                        Cancel
+                      </Text>
+                    </Pressable>
+                  </>
+                )}
+              </View>
+            </View>
+          </Modal>
 
           <Text style={styles.label}>Select Memories to Include</Text>
 
@@ -899,8 +1081,8 @@ const styles = StyleSheet.create({
     marginBottom: 25,
   },
   eyebrow: {
-    color: "#4FD8F0",
-    fontSize: 11,
+    color: COLORS.violetLight,//"#4FD8F0",
+    fontSize: 12,
     fontWeight: "800",
     letterSpacing: 2.2,
     marginBottom: 8,
@@ -923,11 +1105,11 @@ const styles = StyleSheet.create({
   storageWarningText: { color: "#FFB2C0", fontSize: 12, lineHeight: 18 },
   heading: {
     color: "#FFFFFF",
-    fontSize: 28,
-    fontWeight: "bold",
+    fontSize: FONTS.display,
+    fontWeight: '800',
   },
   subtitle: {
-    color: "#B9A8FF",
+    color: "#4FD8F0",
     fontSize: 14,
     marginTop: 8,
   },

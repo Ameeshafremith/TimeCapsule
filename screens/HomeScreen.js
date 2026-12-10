@@ -108,8 +108,8 @@ export default function HomeScreen({ navigation }) {
       {/* Header */}
       <View style={styles.header}>
         <View style={{ flex: 1 }}>
-          <Text style={styles.eyebrow}>WELCOME BACK</Text>
-          <Text style={styles.heading}>Your Memories</Text>
+          <Text style={styles.eyebrow}>WELCOME BACK TO</Text>
+          <Text style={styles.heading}>TOMORA</Text>
         </View>
         <Pressable
           onPress={() => navigation.navigate("Profile")}

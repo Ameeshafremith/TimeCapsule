@@ -265,14 +265,24 @@ const styles = StyleSheet.create({
   },
   content: { paddingBottom: 120 },
   eyebrow: {
-    color: COLORS.cyan,
+    color: COLORS.violetLight,
     fontSize: 11,
     fontWeight: "800",
     letterSpacing: 2.1,
     marginBottom: 8,
   },
-  heading: { color: COLORS.white, fontSize: 29, fontWeight: "800" },
-  subtitle: { color: COLORS.textSecondary, fontSize: 14, marginTop: 8 },
+  heading: { 
+    color: COLORS.white, 
+    fontSize: 29, 
+    fontWeight: "800" 
+  },
+  
+  subtitle: { 
+    color: COLORS.cyan, 
+    fontSize: 14, 
+    marginTop: 8 
+  },
+
   profileHeader: { alignItems: "center", marginTop: 28, marginBottom: 12 },
   avatarRing: {
     width: 104,

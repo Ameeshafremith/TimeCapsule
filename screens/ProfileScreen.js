@@ -117,7 +117,7 @@ export default function ProfileScreen() {
           </LinearGradient>
           <Text style={styles.profileName}>{name}</Text>
           <View style={styles.memberPill}>
-            <Ionicons name="sparkles" size={13} color={COLORS.cyan} />
+            {/* <Ionicons name="sparkles" size={13} color={COLORS.cyan} /> */}
             <Text style={styles.profileDescription}>TimeCapsule Member</Text>
           </View>
         </View>
@@ -240,7 +240,7 @@ export default function ProfileScreen() {
           />
         </GlassCard>
         <Text style={styles.footer}>
-          Made to preserve your precious moments ✨
+          Made to preserve your precious moments 
         </Text>
       </ScrollView>
     </SafeAreaView>
@@ -260,10 +260,12 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: COLORS.background,
+  },
+  content: { 
     paddingHorizontal: 22,
     paddingTop: 25,
+    paddingBottom: 120, 
   },
-  content: { paddingBottom: 120 },
   eyebrow: {
     color: COLORS.violetLight,
     fontSize: 11,
@@ -422,8 +424,9 @@ const styles = StyleSheet.create({
   footer: {
     color: COLORS.muted,
     fontSize: 12,
+    fontWeight: "bold",
     textAlign: "center",
-    marginTop: 28,
+    marginTop: 30,
     marginBottom: 20,
   },
 });

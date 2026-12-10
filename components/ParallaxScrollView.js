@@ -5,15 +5,18 @@ import Animated, {
     useSharedValue,
     useAnimatedScrollHandler,
 } from 'react-native-reanimated';
+import {useEntrance,EntranceLayer} from './AnimatedScreen';
 import AuroraBackground from './AuroraBackground';
 import { COLORS, TAB_BAR_SPACE } from '../constants/theme';
 
 // Screen wrapper: aurora background + scroll view that drives the parallax.
+function flatten(children){return React.Children.toArray(children).flatMap(child=>React.isValidElement(child)&&child.type===React.Fragment?flatten(child.props.children):[child]);}
 export default function ParallaxScrollView({
     children,
     contentContainerStyle,
     withTabBar = true,
 }) {
+    const play=useEntrance();
     const scrollY = useSharedValue(0);
 
     const onScroll = useAnimatedScrollHandler((event) => {
@@ -23,7 +26,7 @@ export default function ParallaxScrollView({
     return (
         <View style={styles.container}>
             <StatusBar barStyle="light-content" backgroundColor={COLORS.background} />
-            <AuroraBackground scrollY={scrollY} />
+            <EntranceLayer play={play} index={0} style={StyleSheet.absoluteFill}><AuroraBackground scrollY={scrollY} /></EntranceLayer>
             <SafeAreaView style={styles.safe} edges={['top']}>
                 <Animated.ScrollView
                     onScroll={onScroll}
@@ -35,7 +38,7 @@ export default function ParallaxScrollView({
                         contentContainerStyle,
                     ]}
                 >
-                    {children}
+                    {React.Children.map(children,(child,index)=>child == null ? null : <EntranceLayer play={play} index={index+1}>{child}</EntranceLayer>)}
                 </Animated.ScrollView>
             </SafeAreaView>
         </View>

@@ -30,13 +30,12 @@ const styles = StyleSheet.create({
     borderRadius: RADII.large,
     overflow: "hidden",
     borderWidth: 1,
-    borderColor: COLORS.surfaceBorder,
-    // fallback tint if blur is not supported
-    backgroundColor: "rgba(20, 16, 50, 0.55)",
+    borderColor: "rgba(255,255,255,0.22)",
+    backgroundColor: "rgba(255,255,255,0.04)",
   },
 
   wash: {
-    backgroundColor: COLORS.surface,
+    backgroundColor: "rgba(255,255,255,0.05)",
   },
 
   // highlight: {

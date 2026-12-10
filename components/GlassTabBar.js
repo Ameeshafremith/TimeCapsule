@@ -14,19 +14,37 @@ const ICONS = {
   Profile: ["person", "person-outline"],
 };
 
-export default function GlassTabBar({ state, navigation }) {
+export default function GlassTabBar({
+  state,
+  navigation,
+  backgroundRef,
+}) {
   const insets = useSafeAreaInsets();
 
   return (
     <View style={[styles.outer, { bottom: Math.max(insets.bottom, 10) + 6 }]}>
       <View style={styles.bar}>
         <BlurView
-          intensity={55}
-          tint="dark"
-          blurMethod={Platform.OS === "android" ? "none" : undefined}
-          style={StyleSheet.absoluteFill}
+            pointerEvents="none"
+            blurTarget={backgroundRef}
+            blurMethod="dimezisBlurViewSdk31Plus"
+            intensity={65}
+            blurReductionFactor={26}
+            tint="dark"
+            style={StyleSheet.absoluteFill}
         />
-        <View style={[StyleSheet.absoluteFill, styles.wash]} />
+        <LinearGradient
+            pointerEvents="none"
+            colors={[
+                "rgba(255, 255, 255, 0.23)",
+                "rgba(255, 255, 255, 0.09)",
+                "rgba(255, 255, 255, 0.01)",
+                "rgba(255, 255, 255, 0.03)",
+                "rgba(255,255,255,0.04)",
+            ]}
+            locations={[0, 0.25, 0.5, 0.75, 1]}
+            style={StyleSheet.absoluteFill}
+        />
 
         {state.routes.map((route, index) => {
           const focused = state.index === index;
@@ -92,17 +110,21 @@ const styles = StyleSheet.create({
   outer: { position: "absolute", left: 16, right: 16 },
   bar: {
     height: 68,
-    borderRadius: 28,
+    borderRadius: 34,
     overflow: "hidden",
     flexDirection: "row",
     alignItems: "center",
     borderWidth: 1,
-    borderColor: COLORS.surfaceBorder,
-    backgroundColor: "rgba(14, 11, 42, 0.85)",
+    borderColor: "rgba(255,255,255,0.28)",
+    // backgroundColor: "rgba(14,11,42,0.08)",
+    backgroundColor: "transparent",
+    elevation: 0,
+    boxShadow:
+        "0px 5px 18px rgba(0,0,0,0.4), inset 0px 1px 1px rgba(255,255,255,0.3)",
   },
 
   wash: {
-    backgroundColor: "rgba(255,255,255,0.06)",
+    backgroundColor: "rgba(255,255,255,0.04)",
   },
 
   tab: {

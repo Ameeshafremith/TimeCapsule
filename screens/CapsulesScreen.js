@@ -6,6 +6,7 @@ import GradientButton from "../components/GradientButton";
 import { COLORS,FONTS } from "../constants/theme";
 import { getCapsuleStatus, parseCapsules } from "../utils/capsuleLifecycle";
 import { parseMemoryRecords } from "../utils/memoryStorage";
+import { Ionicons } from "@expo/vector-icons";
 
 import {
   ScrollView,
@@ -502,7 +503,11 @@ export default function CapsulesScreen() {
       <ScrollView
         ref={scrollRef}
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingBottom: 120 }}
+        contentContainerStyle={{
+          paddingHorizontal: 22,
+          paddingTop: 25,
+          paddingBottom: 120,
+        }}
       >
         <Text style={styles.eyebrow}>YOUR FUTURE, SEALED</Text>
         <Text style={styles.heading}>Time Capsules </Text>
@@ -917,7 +922,8 @@ export default function CapsulesScreen() {
                       style={styles.editCapsuleButton}
                       onPress={() => handleEditCapsule(capsule)}
                     >
-                      <Text style={styles.editCapsuleButtonText}>✏️ Edit</Text>
+                      <Ionicons name="create-outline" size={16} color={COLORS.violetLight}/>
+                      <Text style={styles.editCapsuleButtonText}> Edit</Text>
                     </Pressable>
                   )}
 
@@ -925,8 +931,8 @@ export default function CapsulesScreen() {
                     style={styles.deleteCapsuleButton}
                     onPress={() => handleDeleteCapsule(capsule)}
                   >
-                    <Text style={styles.deleteCapsuleButtonText}>
-                      🗑️ Delete
+                    <Ionicons name="trash-outline" size={16} color={COLORS.danger}/>
+                    <Text style={styles.deleteCapsuleButtonText}> Delete
                     </Text>
                   </Pressable>
                 </View>
@@ -1070,8 +1076,6 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: "#070514",
-    paddingHorizontal: 22,
-    paddingTop: 25,
   },
   scrollContent: {
     padding: 20,
@@ -1299,9 +1303,11 @@ const styles = StyleSheet.create({
 
   editCapsuleButton: {
     flex: 1,
+    flexDirection: "row",
     padding: 12,
     borderRadius: 10,
     alignItems: "center",
+    justifyContent: "center",
     backgroundColor: "rgba(139, 107, 255, 0.16)",
     borderWidth: 1,
     borderColor: "rgba(167, 139, 250, 0.35)",
@@ -1315,9 +1321,11 @@ const styles = StyleSheet.create({
 
   deleteCapsuleButton: {
     flex: 1,
+    flexDirection: "row",
     padding: 12,
     borderRadius: 10,
     alignItems: "center",
+    justifyContent: "center",
     backgroundColor: "rgba(255, 75, 105, 0.10)",
     borderWidth: 1,
     borderColor: "rgba(255, 100, 120, 0.30)",

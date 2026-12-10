@@ -108,7 +108,8 @@ export const SHADOWS = {
     shadowOffset: { width: 0, height: 8 },
     shadowOpacity: 0.3,
     shadowRadius: 16,
-    elevation: 5,
+    elevation: 0,
+    boxShadow: "6px 5px 15px rgba(0, 0, 0, 0.55)",
   },
 };
 

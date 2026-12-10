@@ -52,28 +52,43 @@ export default function HomeScreen({ navigation }) {
   const [memories, setMemories] = useState([]);
   const [capsules, setCapsules] = useState([]);
   const [now, setNow] = useState(Date.now());
-  React.useEffect(() => {
-    const timer = setInterval(() => setNow(Date.now()), 1000);
-    return () => clearInterval(timer);
-  }, []);
-
-  const loadData = async () => {
-    try {
-      const m = await AsyncStorage.getItem("memories");
-      const c = await AsyncStorage.getItem("capsules");
-      const pm = m ? JSON.parse(m) : [];
-      const pc = parseCapsules(c);
-      setMemories(Array.isArray(pm) ? pm : []);
-      setCapsules(Array.isArray(pc) ? pc : []);
-    } catch (error) {
-      console.error("Error loading dashboard:", error);
-    }
-  };
-
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+  const [retry, setRetry] = useState(0);
   useFocusEffect(
     useCallback(() => {
-      loadData();
-    }, []),
+      let active = true;
+      setNow(Date.now());
+      const timer = setInterval(() => setNow(Date.now()), 1000);
+      setLoading(true);
+      setError(null);
+      Promise.all([
+        AsyncStorage.getItem("memories"),
+        AsyncStorage.getItem("capsules"),
+      ])
+        .then(([m, c]) => {
+          const pm = m ? JSON.parse(m) : [];
+          const pc = parseCapsules(c);
+          if (!Array.isArray(pm)) throw new Error("Invalid memory list");
+          if (active) {
+            setMemories(pm);
+            setCapsules(pc);
+          }
+        })
+        .catch(() => {
+          if (active)
+            setError(
+              "Unable to load your vault. Check your connection and retry.",
+            );
+        })
+        .finally(() => {
+          if (active) setLoading(false);
+        });
+      return () => {
+        active = false;
+        clearInterval(timer);
+      };
+    }, [AsyncStorage, retry]),
   );
 
   const locked = capsules.filter((c) => getCapsuleStatus(c, now) === "locked");
@@ -131,7 +146,7 @@ export default function HomeScreen({ navigation }) {
       <Pressable
         accessibilityRole="button"
         onPress={() => navigation.navigate("Timeline")}
-        style={{ marginBottom: 10, marginTop:10 }}
+        style={{ marginBottom: 10, marginTop: 10 }}
       >
         <GlassCard padding={18}>
           <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
@@ -188,125 +203,146 @@ export default function HomeScreen({ navigation }) {
           </View>
         </GlassCard>
       </Pressable>
-      <SectionHeader title="Your Overview" subtitle="A look at your journey" />
-      <View style={styles.statsGrid}>
-        <StatCard
-          icon="heart"
-          value={memories.length}
-          label="Memories"
-          color={COLORS.magenta}
-        />
-        <StatCard
-          icon="cube"
-          value={capsules.length}
-          label="Capsules"
-          color={COLORS.violetLight}
-        />
-        <StatCard
-          icon="lock-closed"
-          value={locked.length}
-          label="Locked"
-          color={COLORS.cyan}
-        />
-        <StatCard
-          icon="gift"
-          value={ready}
-          label="Ready to open"
-          color={COLORS.ready}
-        />
-        <StatCard
-          icon="lock-open"
-          value={opened}
-          label="Opened"
-          color={COLORS.success}
-        />
-      </View>
-
-      {/* Next capsule */}
-      <SectionHeader
-        title="Next to Unlock"
-        subtitle="Messages waiting for the future"
-      />
-      {next ? (
+      {loading || error ? (
         <GlassCard padding={18}>
-          <View style={styles.row}>
-            <LinearGradient
-              colors={GRADIENTS.action}
-              style={styles.capsuleIcon}
-            >
-              <Ionicons name="hourglass" size={24} color="#fff" />
-            </LinearGradient>
-            <View style={{ flex: 1 }}>
-              <Text style={styles.cardTitle}>{next.title}</Text>
-              <Text style={styles.cardMeta}>
-                Opens on {formatDate(next.openingDate)}
-              </Text>
-            </View>
-            <View style={styles.lockedChip}>
-              <Ionicons
-                name="lock-closed"
-                size={12}
-                color={COLORS.textSecondary}
-              />
-              <Text style={styles.lockedText}>Locked</Text>
-            </View>
+          <Text style={styles.cardTitle}>
+            {loading ? "Loading your vault…" : error}
+          </Text>
+          {!loading && (
+            <GradientButton
+              title="Retry"
+              onPress={() => setRetry((n) => n + 1)}
+              style={{ marginTop: 12 }}
+            />
+          )}
+        </GlassCard>
+      ) : (
+        <>
+          <SectionHeader
+            title="Your Overview"
+            subtitle="A look at your journey"
+          />
+          <View style={styles.statsGrid}>
+            <StatCard
+              icon="heart"
+              value={memories.length}
+              label="Memories"
+              color={COLORS.magenta}
+            />
+            <StatCard
+              icon="cube"
+              value={capsules.length}
+              label="Capsules"
+              color={COLORS.violetLight}
+            />
+            <StatCard
+              icon="lock-closed"
+              value={locked.length}
+              label="Locked"
+              color={COLORS.cyan}
+            />
+            <StatCard
+              icon="gift"
+              value={ready}
+              label="Ready to open"
+              color={COLORS.ready}
+            />
+            <StatCard
+              icon="lock-open"
+              value={opened}
+              label="Opened"
+              color={COLORS.success}
+            />
           </View>
-          <GradientButton
-            title="View Capsules"
-            variant="ghost"
-            onPress={() => navigation.navigate("Capsules")}
-            style={{ marginTop: 16 }}
-          />
-        </GlassCard>
-      ) : (
-        <GlassCard padding={24} style={styles.empty}>
-          <Ionicons
-            name="hourglass-outline"
-            size={40}
-            color={COLORS.violetLight}
-          />
-          <Text style={styles.emptyTitle}>No upcoming capsules</Text>
-          <Text style={styles.emptyText}>
-            Send a message to your future self. Your next chapter starts today.
-          </Text>
-          <GradientButton
-            title="Create a Capsule"
-            onPress={() => navigation.navigate("Capsules")}
-            style={{ width: "100%", marginTop: 18 }}
-          />
-        </GlassCard>
-      )}
 
-      {/* Recent memories */}
-      <SectionHeader
-        title="Recent Memories"
-        subtitle="Moments you have captured"
-        action="See all"
-        onAction={() => navigation.navigate("Memories")}
-      />
-      {recent.length === 0 ? (
-        <GlassCard padding={24} style={styles.empty}>
-          <Ionicons name="heart-outline" size={40} color={COLORS.magenta} />
-          <Text style={styles.emptyTitle}>Your story starts here</Text>
-          <Text style={styles.emptyText}>
-            Your memories will appear here once you start saving them.
-          </Text>
-        </GlassCard>
-      ) : (
-        recent.map((memory) => (
-          <GlassCard key={memory.id} style={styles.memoryCard} padding={18}>
-            <View style={styles.memoryTop}>
-              <View style={styles.categoryChip}>
-                <Text style={styles.categoryText}>{memory.category}</Text>
+          {/* Next capsule */}
+          <SectionHeader
+            title="Next to Unlock"
+            subtitle="Messages waiting for the future"
+          />
+          {next ? (
+            <GlassCard padding={18}>
+              <View style={styles.row}>
+                <LinearGradient
+                  colors={GRADIENTS.action}
+                  style={styles.capsuleIcon}
+                >
+                  <Ionicons name="hourglass" size={24} color="#fff" />
+                </LinearGradient>
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.cardTitle}>Locked time capsule</Text>
+                  <Text style={styles.cardMeta}>
+                    Opens on {formatDate(next.openingDate)}
+                  </Text>
+                </View>
+                <View style={styles.lockedChip}>
+                  <Ionicons
+                    name="lock-closed"
+                    size={12}
+                    color={COLORS.textSecondary}
+                  />
+                  <Text style={styles.lockedText}>Locked</Text>
+                </View>
               </View>
-              <Text style={styles.cardMeta}>{memory.date}</Text>
-            </View>
-            <Text style={styles.memoryTitle}>{memory.title}</Text>
-            <Text style={styles.memoryStory} numberOfLines={2}>
-              {memory.story}
-            </Text>
-          </GlassCard>
-        ))
+              <GradientButton
+                title="View Capsules"
+                variant="ghost"
+                onPress={() => navigation.navigate("Capsules")}
+                style={{ marginTop: 16 }}
+              />
+            </GlassCard>
+          ) : (
+            <GlassCard padding={24} style={styles.empty}>
+              <Ionicons
+                name="hourglass-outline"
+                size={40}
+                color={COLORS.violetLight}
+              />
+              <Text style={styles.emptyTitle}>No upcoming capsules</Text>
+              <Text style={styles.emptyText}>
+                Send a message to your future self. Your next chapter starts
+                today.
+              </Text>
+              <GradientButton
+                title="Create a Capsule"
+                onPress={() => navigation.navigate("Capsules")}
+                style={{ width: "100%", marginTop: 18 }}
+              />
+            </GlassCard>
+          )}
+
+          {/* Recent memories */}
+          <SectionHeader
+            title="Recent Memories"
+            subtitle="Moments you have captured"
+            action="See all"
+            onAction={() => navigation.navigate("Memories")}
+          />
+          {recent.length === 0 ? (
+            <GlassCard padding={24} style={styles.empty}>
+              <Ionicons name="heart-outline" size={40} color={COLORS.magenta} />
+              <Text style={styles.emptyTitle}>Your story starts here</Text>
+              <Text style={styles.emptyText}>
+                Your memories will appear here once you start saving them.
+              </Text>
+            </GlassCard>
+          ) : (
+            recent.map((memory) => (
+              <GlassCard key={memory.id} style={styles.memoryCard} padding={18}>
+                <View style={styles.memoryTop}>
+                  <View style={styles.categoryChip}>
+                    <Text style={styles.categoryText}>{memory.category}</Text>
+                  </View>
+                  <Text style={styles.cardMeta}>{memory.date}</Text>
+                </View>
+                <Text style={styles.memoryTitle}>{memory.title}</Text>
+                <Text style={styles.memoryStory} numberOfLines={2}>
+                  {memory.story}
+                </Text>
+              </GlassCard>
+            ))
+          )}
+        </>
       )}
     </ParallaxScrollView>
   );

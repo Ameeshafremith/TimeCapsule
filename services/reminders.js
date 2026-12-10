@@ -34,13 +34,9 @@ export async function enableReminders(uid) {
   if (Platform.OS === 'android') {
     await Notifications.setNotificationChannelAsync(channel, {
         name: 'Capsule reminders',
-        importance: Notifications.AndroidImportance.DEFAULT,
-        sound: 'default',
+        importance: Notifications.AndroidImportance.HIGH,
         vibrationPattern: [0, 250, 250, 250],
-        enableVibrate: true,
-        enableLights: true,
         lightColor: '#8B6BFF',
-        showBadge: false,
     });
     }
   if (!(await permission())) {

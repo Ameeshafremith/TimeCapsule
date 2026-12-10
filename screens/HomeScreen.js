@@ -131,7 +131,7 @@ export default function HomeScreen({ navigation }) {
       <Pressable
         accessibilityRole="button"
         onPress={() => navigation.navigate("Timeline")}
-        style={{ marginTop: 15, marginBottom: 18 }}
+        style={{ marginBottom: 10, marginTop:10 }}
       >
         <GlassCard padding={18}>
           <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
@@ -148,6 +148,36 @@ export default function HomeScreen({ navigation }) {
               </Text>
               <Text style={{ color: COLORS.muted, marginTop: 4 }}>
                 Explore your journey by date
+              </Text>
+            </View>
+            <Ionicons
+              name="chevron-forward"
+              size={20}
+              color={COLORS.violetLight}
+            />
+          </View>
+        </GlassCard>
+      </Pressable>
+      <Pressable
+        accessibilityRole="button"
+        onPress={() => navigation.navigate("Insights")}
+        style={{ marginBottom: 10 }}
+      >
+        <GlassCard padding={18}>
+          <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
+            <Ionicons
+              name="stats-chart-outline"
+              size={28}
+              color={COLORS.violetLight}
+            />
+            <View style={{ flex: 1 }}>
+              <Text
+                style={{ color: COLORS.text, fontSize: 18, fontWeight: "700" }}
+              >
+                Your Insights
+              </Text>
+              <Text style={{ color: COLORS.muted, marginTop: 4 }}>
+                Discover patterns in your memories
               </Text>
             </View>
             <Ionicons
@@ -431,9 +461,7 @@ const styles = StyleSheet.create({
     marginTop: 8,
   },
 
-  memoryCard: { 
-    marginBottom: 12 
-  },
+  memoryCard: { marginBottom: 12 },
   memoryTop: {
     flexDirection: "row",
     justifyContent: "space-between",

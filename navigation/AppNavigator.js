@@ -8,6 +8,7 @@ import { auth } from "../services/firebase";
 import { COLORS } from "../constants/theme";
 import WelcomeScreen from "../screens/WelcomeScreen";
 import AuthScreen from "../screens/AuthScreen";
+import InsightsScreen from "../screens/InsightsScreen";
 import TimelineScreen from "../screens/TimelineScreen";
 import ReminderSync from "../components/ReminderSync";
 import MainTabNavigator from "./MainTabNavigator";
@@ -60,6 +61,7 @@ export default function AppNavigator() {
           <Stack.Group navigationKey={user.uid}>
             <Stack.Screen name="MainTabs" component={MainTabNavigator} />
             <Stack.Screen name="Timeline" component={TimelineScreen} />
+            <Stack.Screen name="Insights" component={InsightsScreen} />
           </Stack.Group>
         ) : (
           <Stack.Group navigationKey="guest">

@@ -1,6 +1,7 @@
+
 {
   "expo": {
-    "name": "TimeCapsule",
+    "name": "Tomora",
     "slug": "TimeCapsule",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -10,12 +11,7 @@
       "supportsTablet": true
     },
     "android": {
-      "adaptiveIcon": {
-        "backgroundColor": "#070514",
-        "foregroundImage": "./assets/android-icon-foreground.png",
-        "backgroundImage": "./assets/android-icon-background.png",
-        "monochromeImage": "./assets/android-icon-monochrome.png"
-      },
+      "icon": "./assets/icon.png",
       "package": "com.ameesha_777.TimeCapsule"
     },
     "web": {
@@ -26,8 +22,8 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "Allow TimeCapsule to select memory photos.",
-          "cameraPermission": "Allow TimeCapsule to capture memory photos.",
+          "photosPermission": "Allow Tomora to select memory photos.",
+          "cameraPermission": "Allow Tomora to capture memory photos.",
           "microphonePermission": false
         }
       ],
